@@ -135,8 +135,8 @@
   .sb-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .fb-sub.zero { opacity: 0.38; }
   .fb-sub.zero.on { opacity: 1; }
-  /* 업데이트 내역 — 사이드바 맨 위 한 줄. 누르면 내역 창이 열린다 */
-  .sb-upd { display: flex; align-items: baseline; gap: 6px; width: calc(100% - 32px); margin: 0 16px 14px; padding: 7px 9px;
+  /* 업데이트 내역 — 메뉴 맨 아래 한 줄. 누르면 내역 창이 열린다 */
+  .sb-upd { display: flex; align-items: baseline; gap: 6px; width: calc(100% - 32px); margin: 0 16px 16px; padding: 7px 9px;
     border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink-soft);
     font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
   .sb-upd:hover { border-color: var(--ink-soft); color: var(--ink); }
@@ -545,7 +545,6 @@
 <div class="layout">
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
   <aside class="sidebar" id="sidebar">
-    <button class="sb-upd" id="updBtn" title="업데이트 내역"><span class="dot"></span><span class="d" id="updDate"></span><span class="t" id="updText"></span></button>
     <div class="sb-sec">
       <button class="sb-head" id="yearHead"></button>
       <div id="yearList"></div>
@@ -576,6 +575,8 @@
       <button class="sb-head" id="matHead"></button>
       <div id="matList"></div>
     </div>
+    <hr class="sb-div">
+    <button class="sb-upd" id="updBtn" title="업데이트 내역"><span class="dot"></span><span class="d" id="updDate"></span><span class="t" id="updText"></span></button>
   </aside>
 
   <main class="main">
