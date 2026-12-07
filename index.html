@@ -19,6 +19,7 @@
     --na: #4a5d52; --na-bg: #dfe6df;
     --eu: #4a5a7a; --eu-bg: #dfe4ee;
     --as: #8a4a22; --as-bg: #f0dfcc;
+    --kr: #8c3a3a; --kr-bg: #f2dede;
     --sofa-accent: #2f5d3a;
     --ctl-h: 37px;   /* 헤더 검색창·버튼 공통 높이 */
   }
@@ -36,7 +37,10 @@
     height: 60px; flex-shrink: 0; background: var(--paper); border-bottom: 1px solid var(--line);
     display: flex; align-items: center; gap: 16px; padding: 0 20px;
   }
-  .hdr-brand { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  /* 제목 길이가 달라도(Chair/Sofa) 옆의 검색창과 버튼이 같은 자리에 오도록 폭을 고정한다. */
+  .hdr-brand { display: flex; align-items: center; gap: 4px; flex-shrink: 0; width: 216px; }
+  /* 앞뒤로 가기 단추도 제목 길이와 상관없이 같은 자리에 둔다. */
+  .hdr-brand #btnBack { margin-left: auto; }
   .hdr-title { font-family: "Zilla Slab", serif; font-weight: 700; font-size: 24px; letter-spacing: -0.01em; margin-right: 6px; }
   .icon-btn {
     width: 32px; height: 32px; padding: 0; border: none; border-radius: 7px; background: none;
@@ -88,7 +92,7 @@
 
   /* ---- Sidebar ---- */
   .sidebar { width: 210px; flex-shrink: 0; background: var(--paper); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-gutter: stable; padding: 16px 0; }
-  .sb-sec { padding: 0 16px; margin-bottom: 20px; }
+  .sb-sec { padding: 0 16px; margin-bottom: 16px; }
   .sb-lbl { font-family: "IBM Plex Sans KR", sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 10px; }
   .fb {
     display: flex; align-items: center; width: 100%; text-align: left; padding: 6px 9px; border: none; border-radius: 6px;
@@ -111,6 +115,42 @@
   .fb-cont .cnt { margin-left: auto; font-family: "IBM Plex Mono", monospace; opacity: 0.8; }
   .fb .chev, .fb-cont .chev { font-size: 9px; width: 10px; flex-shrink: 0; }
   .fb-sub { padding-left: 18px; }
+  /* 칸 제목이 곧 토글 버튼이다. 'All' 줄을 없애고 건수를 제목에 붙였다. */
+  .sb-head {
+    display: flex; align-items: center; gap: 5px; width: 100%; text-align: left;
+    white-space: nowrap; overflow: hidden;
+    /* 제목 시작 위치와 아래 여백을 Year·Brand 의 .sb-lbl 과 똑같이 맞춘다. */
+    border: none; background: transparent; cursor: pointer; padding: 0 9px 0 0;
+    font-family: "IBM Plex Sans KR", sans-serif; font-size: 12.5px; font-weight: 700;
+    color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  /* 꺾쇠는 오른쪽 끝 — 왼쪽에 두면 제목이 Year·Brand 보다 안으로 밀린다. */
+  .sb-head .chev { order: 1; margin-left: auto; font-size: 12px; width: 12px; flex-shrink: 0; text-align: right; }
+  /* 고른 값은 대문자로 쓰면 좁은 사이드바에서 잘린다 — 아래 항목과 같은 표기로 둔다. */
+  .sb-head .cnt { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--muted); }
+  .sb-head.open { padding-bottom: 10px; }
+  .sb-head:hover { color: var(--ink); }
+  /* 눌렀을 때 생기는 네모 테두리를 없앤다. 키보드로 옮겨 다닐 때만 보인다. */
+  .sb-head:focus { outline: none; }
+  .sb-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fb-sub.zero { opacity: 0.38; }
+  .fb-sub.zero.on { opacity: 1; }
+  /* 업데이트 내역 — 사이드바 맨 위 한 줄. 누르면 내역 창이 열린다 */
+  .sb-upd { display: flex; align-items: baseline; gap: 6px; width: calc(100% - 32px); margin: 0 16px 14px; padding: 7px 9px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink-soft);
+    font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+  .sb-upd:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .sb-upd .d { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .sb-upd .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-upd .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); align-self: center; flex-shrink: 0; display: none; }
+  .sb-upd.new .dot { display: block; }
+  .upd-box { max-width: 560px; }
+  .upd-day { padding: 12px 0; border-top: 1px solid var(--line); }
+  .upd-day:first-child { border-top: none; padding-top: 0; }
+  .upd-day h4 { margin: 0 0 6px; font-size: 13px; }
+  .upd-day ul { margin: 0; padding: 0; list-style: none; }
+  .upd-day li { display: flex; gap: 8px; font-size: 13px; line-height: 1.55; color: var(--ink); }
+  .upd-day li .k { flex-shrink: 0; width: 34px; font-size: 11px; line-height: 20px; color: var(--ink-soft); }
   .sb-div { border: none; border-top: 1px solid var(--line); margin: 0 16px 16px; }
 
   /* ---- Main grid ---- */
@@ -124,7 +164,41 @@
     background: var(--line); border-radius: 5px; border: 2px solid var(--bg);
   }
   .sidebar::-webkit-scrollbar-thumb:hover, .main::-webkit-scrollbar-thumb:hover, .detail::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-  .grid-meta { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .grid-meta { font-size: 12px; color: var(--muted); }
+  .grid-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .grid-bar .grow { flex: 1; }
+  .gb-select, .gb-btn { font: inherit; font-size: 12px; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; cursor: pointer; }
+  .gb-btn:hover, .gb-select:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .cmp-btn {
+    position: absolute; bottom: 9px; right: 9px; height: 24px; padding: 0 9px; border-radius: 7px; border: none;
+    background: rgba(36,31,25,0.55); color: #fff; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+    opacity: 0; transition: opacity .15s, background .15s; z-index: 2;
+  }
+  .imgwrap:hover .cmp-btn, .cmp-btn.on { opacity: 1; }
+  .cmp-btn.on { background: var(--accent); }
+  .cmp-tray {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; display: none; align-items: center; gap: 10px;
+    background: var(--ink); color: #fff; border-radius: 12px; padding: 8px 10px 8px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); max-width: calc(100vw - 32px);
+  }
+  .cmp-tray.show { display: flex; }
+  .cmp-tray .thumbs { display: flex; gap: 6px; }
+  .cmp-tray .thumbs img { width: 38px; height: 38px; object-fit: contain; background: #fff; border-radius: 6px; }
+  .cmp-tray .lbl { font-size: 12px; white-space: nowrap; }
+  .cmp-tray button { font: inherit; font-size: 12px; font-weight: 600; border: none; border-radius: 7px; padding: 7px 11px; cursor: pointer; white-space: nowrap; }
+  .cmp-tray .go { background: var(--accent); color: #fff; }
+  .cmp-tray .sub { background: rgba(255,255,255,0.14); color: #fff; }
+  .cmp-bg { position: fixed; inset: 0; background: rgba(20,17,13,0.45); z-index: 70; display: none; align-items: flex-start; justify-content: center; overflow: auto; padding: 40px 16px; }
+  .cmp-bg.open { display: flex; }
+  .cmp-box { background: var(--paper); border-radius: 14px; padding: 18px 20px 20px; max-width: 1100px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  .cmp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cmp-head h3 { margin: 0; font-size: 16px; }
+  .cmp-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
+  .cmp-table th { text-align: left; width: 92px; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; vertical-align: top; padding: 8px 6px; }
+  .cmp-table td { vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--line); color: var(--ink); line-height: 1.45; }
+  .cmp-table tr:first-child td { border-top: none; }
+  .cmp-table img { width: 100%; max-height: 200px; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
+  .cmp-table .nm { font-weight: 700; font-size: 14px; }
+  .cmp-table .rm { font: inherit; font-size: 11px; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; margin-top: 4px; }
 
   /* ---- Brand info bar ---- */
   .brand-info {
@@ -181,37 +255,29 @@
   .brand-doc-body figure { display: none; }
   .brand-doc-body .bd-img { margin: 10px 0 18px; }
   .brand-doc-body .bd-img img { max-width: 300px; width: 100%; display: block; border-radius: 8px; background: #ddd7c9; }
-  .masonry { column-count: 4; column-gap: 16px; }
-  @media (max-width: 1500px) { .masonry { column-count: 3; } }
-  @media (max-width: 1100px) { .masonry { column-count: 2; } }
-  @media (max-width: 720px) { .masonry { column-count: 2; column-gap: 10px; } }
-  @media (max-width: 380px) { .masonry { column-count: 2; column-gap: 8px; } }
+  /* 사진 높이가 제각각인 배치. 사진 비율을 미리 알고 자리를 잡아 두므로 사진이 늦게 떠도 카드가 밀리지 않고,
+     카드는 목록 순서대로 가장 짧은 줄에 들어가 왼쪽→오른쪽으로 읽힌다(줄 수는 화면 폭으로만 정해진다). */
+  .masonry { display: flex; align-items: flex-start; gap: 16px; }
+  .masonry .mcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 720px) { .masonry, .masonry .mcol { gap: 10px; } }
+  @media (max-width: 380px) { .masonry, .masonry .mcol { gap: 8px; } }
 
   .card {
-    break-inside: avoid; margin-bottom: 16px; background: var(--paper);
+    background: var(--paper);
     border: 1.5px solid transparent; border-radius: 10px; overflow: hidden;
     cursor: pointer; transition: border-color .15s, box-shadow .15s;
   }
   .card:hover { box-shadow: 0 8px 20px rgba(36,31,25,0.1); }
   .card.sel { border-color: var(--ink); }
   .card .imgwrap { position: relative; background: #ddd7c9; }
+  .card .imgwrap[style*="aspect-ratio"] img.pimg { height: 100%; }
   .card img.pimg { width: 100%; display: block; }
-  .card .logochip {
-    position: absolute; left: 9px; top: 9px; background: rgba(246,243,236,0.92);
-    border-radius: 6px; padding: 4px 8px; display: flex; align-items: center; height: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.15); cursor: pointer;
-  }
-  .card .logochip:hover { background: rgba(255,255,255,0.98); box-shadow: 0 1px 5px rgba(0,0,0,0.28); }
-  .card .logochip img { max-height: 14px; max-width: 70px; display: block; }
-  .card .logochip[data-brand="ki"] { height: 26px; padding: 3px 8px; }
-  .card .logochip[data-brand="ki"] img { max-height: 20px; max-width: 84px; }
-  .card .logochip[data-brand="sitzone"] { height: 28px; padding: 3px 8px; }
-  .card .logochip[data-brand="sitzone"] img { max-height: 22px; max-width: 84px; }
-  .card .logochip[data-brand="sidiz"] { height: 26px; padding: 3px 8px; }
-  .card .logochip[data-brand="sidiz"] img { max-height: 20px; max-width: 84px; }
-  .card .logochip[data-brand="livart"] { height: 24px; padding: 3px 8px; }
-  .card .logochip[data-brand="livart"] img { max-height: 18px; max-width: 84px; }
-  .card .logochip.textonly { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); }
+  /* 로고는 제품명 위에 한 줄로 선다 — 사진을 가리지 않고,
+     폭을 제품명과 나누지 않아 크게 쓸 수 있다. 브랜드명 글자를 대신한다. */
+  .card .logochip { display: flex; align-items: center; margin: 0 0 7px; cursor: pointer; opacity: 0.9; }
+  .card .logochip:hover { opacity: 1; }
+  .card .logochip img { max-height: 16px; max-width: 110px; width: auto; display: block; }
+  .card .logochip.textonly { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-soft); }
   .copy-btn {
     position: absolute; top: 9px; right: 9px; width: 26px; height: 26px; border-radius: 7px; border: none;
     background: rgba(36,31,25,0.55); color: #fff; font-size: 13px; cursor: pointer;
@@ -222,20 +288,23 @@
   .copy-btn.copied { opacity: 1; background: #4a7a52; }
   .copy-btn svg { width: 13px; height: 13px; display: block; }
   .card .body { padding: 12px 14px 13px; }
-  .card .pname { font-family: "Zilla Slab", serif; font-weight: 600; font-size: 1rem; margin: 0 0 3px; text-wrap: balance; }
-  .card .brandname { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+  .card .pname { font-family: "Zilla Slab", serif; font-weight: 600; font-size: 1rem; margin: 0 0 8px; text-wrap: balance; }
   .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
   .tag { font-family: "IBM Plex Mono", monospace; font-size: 9.5px; letter-spacing: 0.02em; padding: 2px 7px; border-radius: 3px; background: var(--tag-bg); color: var(--tag-ink); }
   .tag.cont-north-america { background: var(--na-bg); color: var(--na); }
   .tag.cont-europe { background: var(--eu-bg); color: var(--eu); }
   .tag.cont-asia { background: var(--as-bg); color: var(--as); }
+  .tag.cont-korea { background: var(--kr-bg); color: var(--kr); }
+  .sb-note { font-size: 10px; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; text-transform: none; margin-left: 4px; }
   .card .price { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
   .state { text-align: center; padding: 70px 20px; color: var(--muted); }
   .state .ico { font-size: 32px; margin-bottom: 10px; }
 
   /* ---- Detail panel (persistent, right side) ---- */
-  .detail { width: 360px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; }
+  /* scrollbar-gutter: 분류 항목을 펼쳐 스크롤바가 생겨도 폭이 줄지 않게 자리를 미리 비워 둔다.
+     없으면 스크롤바가 나타날 때 패널이 좁아지면서 위 사진까지 같이 줄어든다. */
+  .detail { width: 360px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; }
   .detail.hide { display: none; }
   .det-hdr { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: flex-start; gap: 10px; }
   .det-hdr-info { flex: 1; min-width: 0; }
@@ -286,7 +355,7 @@
   .cf-dd.open .cf-trigger svg { transform: rotate(180deg); }
   .cf-menu {
     position: absolute; top: calc(100% + 5px); left: 0; min-width: 150px; max-width: 240px;
-    max-height: 230px; overflow-y: auto; background: var(--paper); border: 1px solid var(--line);
+    max-height: 320px; overflow-y: auto; background: var(--paper); border: 1px solid var(--line);
     border-radius: 9px; box-shadow: 0 10px 28px rgba(36,31,25,0.18); padding: 4px; z-index: 30;
   }
   .cf-menu[hidden] { display: none; }
@@ -296,6 +365,10 @@
   }
   .cf-opt:hover { background: var(--bg); color: var(--ink); }
   .cf-opt.sel { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .cf-opt { white-space: pre; }
+  .cf-hint { font-size: 10.5px; color: var(--muted); padding: 4px 9px 2px; }
+  .cf-reset { border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; margin-top: 3px; color: var(--muted); }
+  .cf-edited { font-size: 10px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
 
   .tax-gear {
     background: none; border: none; cursor: pointer; font-size: 12px; color: var(--muted);
@@ -359,7 +432,7 @@
   @media (max-width: 860px) {
     .hdr { padding: 0 8px; gap: 4px; height: 52px; }
     .hdr-menu-btn { display: flex; }
-    .hdr-brand { gap: 0; }
+    .hdr-brand { gap: 0; width: auto; }
     .hdr-brand .icon-btn { width: 30px; height: 30px; }
     .hdr-search { max-width: none; }
     .hdr-search input { padding: 8px 8px 8px 26px; }
@@ -383,11 +456,8 @@
     .main { padding: 14px 12px; }
     .card .body { padding: 9px 10px 10px; }
     .card .pname { font-size: 0.88rem; }
-    .card .brandname { font-size: 10px; margin-bottom: 6px; }
     .tag { font-size: 8.5px; padding: 2px 5px; }
     .card .price { font-size: 11px; }
-    .card .logochip { padding: 3px 6px; height: 17px; left: 7px; top: 7px; }
-    .card .logochip img { max-height: 11px; max-width: 56px; }
     .copy-btn { width: 22px; height: 22px; top: 7px; right: 7px; }
     .copy-btn svg { width: 11px; height: 11px; }
     .brand-info { flex-direction: column; padding: 16px; }
@@ -416,7 +486,7 @@
   </div>
   <div class="hdr-search">
     <span class="ico">&#8981;</span>
-    <input type="search" id="searchInp" placeholder="제품명, 브랜드 검색...">
+    <input type="search" id="searchInp" placeholder="제품명, 브랜드, 디자이너 검색...">
   </div>
   <a class="lib-link" href="https://jaeyoungkim-jay.github.io/furniture-library-images/sofa-library.html" target="_blank" rel="noopener" title="Sofa Library 열기">
     <svg class="lib-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6"/><path d="M3 16.3V11.5a1.5 1.5 0 0 1 3 0V14h12v-2.5a1.5 1.5 0 0 1 3 0v4.8a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 16.3Z"/><path d="M5 17.5V20M19 17.5V20"/></svg>
@@ -475,9 +545,9 @@
 <div class="layout">
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
   <aside class="sidebar" id="sidebar">
+    <button class="sb-upd" id="updBtn" title="업데이트 내역"><span class="dot"></span><span class="d" id="updDate"></span><span class="t" id="updText"></span></button>
     <div class="sb-sec">
-      <div class="sb-lbl">Year</div>
-      <button class="fb-cont" id="yearAllBtn"></button>
+      <button class="sb-head" id="yearHead"></button>
       <div id="yearList"></div>
     </div>
     <hr class="sb-div">
@@ -488,26 +558,65 @@
     </div>
     <hr class="sb-div">
     <div class="sb-sec">
-      <div class="sb-lbl">Category <button class="tax-gear" id="taxGearBtn" onclick="openTaxModal()" title="분류 기준 관리">&#9881;</button></div>
-      <button class="fb on" id="catAllBtn">All <span class="cnt" id="cnt-cat-all"></span></button>
+      <button class="sb-head" id="catHead"></button>
       <div id="catList"></div>
     </div>
     <hr class="sb-div">
     <div class="sb-sec">
-      <div class="sb-lbl">Type</div>
-      <button class="fb on" id="typeAllBtn">All <span class="cnt" id="cnt-type-all"></span></button>
+      <button class="sb-head" id="typeHead"></button>
       <div id="typeList"></div>
+    </div>
+    <hr class="sb-div">
+    <div class="sb-sec">
+      <button class="sb-head" id="baseHead"></button>
+      <div id="baseList"></div>
+    </div>
+    <hr class="sb-div">
+    <div class="sb-sec">
+      <button class="sb-head" id="matHead"></button>
+      <div id="matList"></div>
     </div>
   </aside>
 
   <main class="main">
     <div id="brandInfoWrap"></div>
     <div id="mainGridView">
-      <div class="grid-meta" id="gridMeta"></div>
+      <div class="grid-bar">
+        <div class="grid-meta" id="gridMeta"></div>
+        <div class="grow"></div>
+        <select class="gb-select" id="sortSel" title="정렬">
+          <option value="">기본 순서</option>
+          <option value="price-asc">가격 낮은 순</option>
+          <option value="price-desc">가격 높은 순</option>
+          <option value="year-desc">최신 출시 순</option>
+          <option value="year-asc">오래된 순</option>
+          <option value="brand">브랜드 이름순</option>
+        </select>
+        <button class="gb-btn" id="exportListBtn" title="지금 보이는 목록을 엑셀(CSV)로 저장">목록 엑셀로 저장</button>
+      </div>
       <div class="masonry" id="grid"></div>
     </div>
     <div id="brandDocView" style="display:none"></div>
   </main>
+  <div class="cmp-tray" id="cmpTray">
+    <div class="thumbs" id="cmpThumbs"></div>
+    <span class="lbl" id="cmpLbl"></span>
+    <button class="go" id="cmpGo">비교하기</button>
+    <button class="sub" id="cmpExport">엑셀로 저장</button>
+    <button class="sub" id="cmpClear">비우기</button>
+  </div>
+  <div class="cmp-bg" id="updBg">
+    <div class="cmp-box upd-box">
+      <div class="cmp-head"><h3>업데이트 내역</h3><button class="gb-btn" id="updClose">닫기</button></div>
+      <div id="updBody"></div>
+    </div>
+  </div>
+  <div class="cmp-bg" id="cmpBg">
+    <div class="cmp-box">
+      <div class="cmp-head"><h3>제품 비교</h3><button class="gb-btn" id="cmpClose">닫기</button></div>
+      <div id="cmpBody"></div>
+    </div>
+  </div>
 
   <aside class="detail hide" id="detail">
     <div class="det-empty" id="detEmpty">
@@ -540,8 +649,8 @@
           <div class="det-row" id="dPriceRow"><span class="det-key">Price</span><span class="det-val" id="dPrice"></span></div>
           <div class="det-row"><span class="det-key">Year</span><span class="det-val" id="dYear"></span></div>
           <div class="det-row"><span class="det-key">Category</span><span class="det-val" id="dCategory"></span></div>
-          <div class="det-row"><span class="det-key">Type</span><span class="det-val" id="dType"></span></div>
-          <div class="det-row"><span class="det-key">Material</span><span class="det-val" id="dMaterial"></span></div>
+          <div class="det-row"><span class="det-key">Cover</span><span class="det-val" id="dType"></span></div>
+          <div class="det-row" style="display:none"><span class="det-key">Material</span><span class="det-val" id="dMaterial"></span></div>
           <div class="det-row"><span class="det-key">Base</span><span class="det-val" id="dBase"></span></div>
           <div class="det-row"><span class="det-key">Designer</span><span class="det-val" id="dDesigner"></span></div>
         </div>
@@ -557,13 +666,65 @@
 <script src="scripts/data-transform.js"></script>
 <script>
   // 데이터는 HTML 에 넣지 않고 페이지가 열릴 때 JSON 파일에서 불러온다(boot 참고).
-  let DATA = [], BRANDS = [], CATEGORIES = [], YEAR_BUCKETS = [], TYPES = [], BRAND_HISTORY = {}, BRAND_MISC = {};
-  const contLabel = { "north-america": "North America", "europe": "Europe", "asia": "Asia" };
+  let DATA = [], BRANDS = [], CATEGORIES = [], YEAR_BUCKETS = [], PRICE_BUCKETS = [], TYPES = [], BRAND_HISTORY = {}, BRAND_MISC = {};
+  // ---- 디자이너 표기 통일 ----
+  // 같은 사람·스튜디오가 브랜드마다 다르게 적혀 있어 검색이 갈라진다.
+  // 저장값은 건드리지 않고 화면에서 맞춘다 — collect 가 제품을 다시 쓰면 원문이 돌아오기 때문이다.
+  const DESIGNER_FIX = {
+    "glen oliver loew": "Glen Oliver Löw",
+    "ito design gmbh": "ITO Design",
+    "wiege": "wiege",
+    "studio massaud": "Jean-Marie Massaud",
+    "nichetto": "Luca Nichetto",
+    "jehs+laub": "Jehs+Laub",
+    "jehs & laub": "Jehs+Laub",
+    "markus jehs & jürgen laub": "Jehs+Laub",
+    "jean marie massaud": "Jean-Marie Massaud",
+    "claudio bellini studio": "Claudio Bellini",
+    "claudio bellini design": "Claudio Bellini",
+    "archirivolto design": "Archirivolto",
+    "wolfgang c. r. mezger": "Wolfgang C.R. Mezger",
+    "jorge pensi design studio": "Jorge Pensi",
+    "studio hannes wettstein": "Hannes Wettstein",
+    "yonoh studio": "Yonoh",
+    "studio yonoh": "Yonoh",
+    "formway": "Formway Design",
+    "rainlight studio": "Rainlight",
+    "baldanzi & novelli designers": "Baldanzi & Novelli",
+    "doshi & levien": "Doshi Levien",
+    "tobia & afra scarpa": "Afra & Tobia Scarpa",
+    "edward van vliet": "Edward van Vliet",
+    "basaglia & rota nodari": "Basaglia Rota Nodari",
+    "iratzoki & lizaso": "Iratzoki Lizaso",
+    "antonio citterio, paolo nava": "Antonio Citterio & Paolo Nava",
+    "kaschkasch": "kaschkasch",
+    "haworth + gensler design nyc": "Haworth Design Studio + Gensler Design NYC",
+    "hadi teherani, hans-ullrich bitsch": "Hadi Teherani & Hans-Ullrich Bitsch",
+    "jonathan prestwich & burkhard vogtherr": "Burkhard Vogtherr & Jonathan Prestwich",
+    "dan cramer & paul james": "Daniel Cramer & Paul James",
+    "andreas krob & joachim brüske": "Andreas Krob & Joachim Brüske (B4K)",
+    "andreas krob, b4k, joachim brüske": "Andreas Krob & Joachim Brüske (B4K)",
+  };
+  function normDesigner(s) {
+    if (!s) return s;
+    let v = String(s).replace(/\s+/g, " ").trim();
+    v = v.replace(/\s+and\s+/gi, " & ");
+    // 괄호 안이 명단인 표기가 있어, 괄호가 있으면 쉼표·& 를 건드리지 않는다.
+    if (v.indexOf("(") === -1 && v.indexOf(",") !== -1) v = v.replace(/ & /g, ", ");
+    const hit = DESIGNER_FIX[v.toLowerCase()];
+    return hit || v;
+  }
+
+  const contLabel = { "north-america": "North America", "europe": "Europe", "korea": "Korea", "asia": "Asia" };
 
   const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M4 16V4a2 2 0 0 1 2-2h10"></path></svg>';
 
-  let state = { cont: "all", cat: new Set(), type: new Set(), brand: "all", year: "all", q: "" };
+  let state = { cont: "all", cat: new Set(), type: new Set(), mat: new Set(), base: new Set(), price: "all", brand: "all", year: "all", q: "" };
+  const MATERIALS = ChairData.MATERIALS;
+  const matsOf = (p) => (effMat(p) || "").split(" · ").filter(Boolean);
   let expanded = new Set();
+  // 분류 칸은 접은 채로 연다. 브랜드만 예외다(목록이 길어 찾아 들어가는 칸이라서).
+  const openSec = {};
   let yearListOpen = false;
   let selected = null;
   let brandDocOpen = false;
@@ -581,6 +742,36 @@
 
   function effCat(p) { const o = overridesMap[p.pid]; return (o && o.category) || p.category; }
   function effType(p) { const o = overridesMap[p.pid]; return (o && o.type) || p.type; }
+  function effMat(p) { const o = overridesMap[p.pid]; return (o && o.material) || p.material; }
+  function effBase(p) { const o = overridesMap[p.pid]; return (o && o.base) || p.base; }
+  let BASES = [];
+  // 사내 앱(server.mjs)에서는 서버의 /api/overrides 로 고친 분류를 모두와 함께 쓴다.
+  let serverEdit = false;
+  const canEdit = () => !!dbApi || serverEdit;
+  function renderDetailClassify(p) {
+    if (!p) return;
+    renderClassifyRow("dCategory", "category", p, taxCategories);
+    renderClassifyRow("dType", "type", p, taxTypes);
+    renderClassifyRow("dMaterial", "material", p, MATERIALS, true);
+    renderClassifyRow("dBase", "base", p, BASES);
+  }
+  async function fetchServerOverrides() {
+    const r = await fetch("api/overrides", { cache: "no-store" });
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) throw new Error("no overrides api");
+    return r.json();
+  }
+  async function initServerEdit() {
+    if (dbApi) return;
+    try { overridesMap = await fetchServerOverrides(); } catch (e) { return; }
+    serverEdit = true;
+    refresh();
+    renderDetailClassify(selected);
+    const poll = async () => {
+      try { overridesMap = await fetchServerOverrides(); refresh(); renderDetailClassify(selected); } catch (e) {}
+    };
+    setInterval(poll, 60000);
+    window.addEventListener("focus", poll);
+  }
 
   async function initClassifyDb() {
     if (typeof claude === "undefined" || !claude.use) return;
@@ -591,39 +782,50 @@
       snap.docs.forEach((d) => { next[d.id] = d.data() || {}; });
       overridesMap = next;
       refresh();
-      if (selected) {
-        renderClassifyRow("dCategory", "category", selected, taxCategories);
-        renderClassifyRow("dType", "type", selected, taxTypes);
-      }
+      renderDetailClassify(selected);
     }, (err) => console.warn("overrides subscribe failed", err));
     dbApi.doc("taxonomy/categories").onSnapshot((snap) => {
       const d = snap.data();
       taxCategories = (d && Array.isArray(d.items) && d.items.length) ? d.items : CATEGORIES.slice();
       renderTaxonomyPanel();
       renderCatList();
-      if (selected) renderClassifyRow("dCategory", "category", selected, taxCategories);
+      renderDetailClassify(selected);
     }, (err) => console.warn("taxonomy/categories subscribe failed", err));
     dbApi.doc("taxonomy/types").onSnapshot((snap) => {
       const d = snap.data();
       taxTypes = (d && Array.isArray(d.items) && d.items.length) ? d.items : TYPES.slice();
       renderTaxonomyPanel();
       renderTypeList();
-      if (selected) renderClassifyRow("dType", "type", selected, taxTypes);
+      renderDetailClassify(selected);
     }, (err) => console.warn("taxonomy/types subscribe failed", err));
   }
 
   async function setOverride(p, field, val) {
-    if (!dbApi) return;
-    const merged = Object.assign({}, overridesMap[p.pid]);
-    merged[field] = val || null;
+    if (!canEdit()) return;
+    const before = overridesMap[p.pid];
+    const merged = Object.assign({}, before);
+    if (val && val !== p[field]) merged[field] = val; else delete merged[field];
     merged.updatedAt = Date.now();
     overridesMap[p.pid] = merged;
     refresh();
-    renderClassifyRow("dCategory", "category", p, taxCategories);
-    renderClassifyRow("dType", "type", p, taxTypes);
+    renderDetailClassify(p);
     try {
-      await dbApi.doc("overrides/" + p.pid).set(merged);
-    } catch (e) { console.warn("override write failed", e); }
+      if (dbApi) {
+        await dbApi.doc("overrides/" + p.pid).set(merged);
+      } else {
+        const r = await fetch("api/overrides", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pid: p.pid, field, value: merged[field] || null }),
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+      }
+    } catch (e) {
+      console.warn("override write failed", e);
+      overridesMap[p.pid] = before;
+      refresh();
+      renderDetailClassify(p);
+      alert("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
   }
 
   function closeAllCfMenus(except) {
@@ -635,52 +837,75 @@
     if (!e.target.closest(".cf-dd")) closeAllCfMenus();
   });
 
-  function renderClassifyRow(elId, field, p, taxList) {
+  function renderClassifyRow(elId, field, p, taxList, multi) {
     const el = document.getElementById(elId);
     if (!el) return;
-    const original = p[field];
+    const original = p[field] || "";
     const ov = overridesMap[p.pid] || {};
-    const effective = ov[field] || original || "";
-    if (dbApi) {
-      let list = taxList.slice();
-      if (effective && !list.includes(effective)) list = [effective].concat(list);
-      const dd = document.createElement("div");
-      dd.className = "cf-dd";
-      const trigger = document.createElement("button");
-      trigger.type = "button";
-      trigger.className = "cf-trigger";
-      trigger.innerHTML = `<span class="cf-trigger-txt">${effective || "미상"}</span><svg viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-      const menu = document.createElement("div");
-      menu.className = "cf-menu";
-      menu.hidden = true;
-      list.forEach((v) => {
-        const opt = document.createElement("button");
-        opt.type = "button";
-        opt.className = "cf-opt" + (v === effective ? " sel" : "");
-        opt.textContent = v;
-        opt.addEventListener("click", (e) => {
-          e.stopPropagation();
-          closeAllCfMenus();
-          dd.classList.remove("open");
-          menu.hidden = true;
-          setOverride(p, field, v);
-        });
-        menu.appendChild(opt);
-      });
-      trigger.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isOpen = dd.classList.contains("open");
-        closeAllCfMenus(dd);
-        dd.classList.toggle("open", !isOpen);
-        menu.hidden = isOpen;
-      });
-      dd.appendChild(trigger);
-      dd.appendChild(menu);
-      el.innerHTML = "";
-      el.appendChild(dd);
-    } else {
-      el.textContent = effective || "—";
+    const effective = ov[field] || original;
+    if (!canEdit()) { el.textContent = effective || "—"; return; }
+    const chosen = multi ? effective.split(" · ").filter(Boolean) : [effective];
+    let list = taxList.slice();
+    chosen.forEach((v) => { if (v && !list.includes(v)) list = [v].concat(list); });
+    const wasOpen = !!el.querySelector(".cf-dd.open");
+    const dd = document.createElement("div");
+    dd.className = "cf-dd";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "cf-trigger";
+    const edited = !!ov[field] && ov[field] !== original;
+    trigger.title = edited ? `원래 값: ${original || "없음"} — 눌러서 바꾸기` : "눌러서 바꾸기";
+    trigger.innerHTML = `<span class="cf-trigger-txt">${effective || "—"}${edited ? ' <span class="cf-edited">수정됨</span>' : ""}</span><svg viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const menu = document.createElement("div");
+    menu.className = "cf-menu";
+    menu.hidden = true;
+    const close = () => { closeAllCfMenus(); dd.classList.remove("open"); menu.hidden = true; };
+    if (multi) {
+      const hint = document.createElement("div");
+      hint.className = "cf-hint";
+      hint.textContent = "여러 개 고를 수 있어요";
+      menu.appendChild(hint);
     }
+    list.forEach((v) => {
+      const opt = document.createElement("button");
+      opt.type = "button";
+      opt.className = "cf-opt" + (chosen.includes(v) ? " sel" : "");
+      opt.textContent = (multi ? (chosen.includes(v) ? "✓ " : "   ") : "") + v;
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (multi) {
+          const next = chosen.includes(v) ? chosen.filter((x) => x !== v) : chosen.concat([v]);
+          if (!next.length) return;
+          const ordered = taxList.filter((x) => next.includes(x)).concat(next.filter((x) => !taxList.includes(x)));
+          setOverride(p, field, ordered.join(" · "));
+          return;
+        }
+        close();
+        setOverride(p, field, v);
+      });
+      menu.appendChild(opt);
+    });
+    if (edited) {
+      const reset = document.createElement("button");
+      reset.type = "button";
+      reset.className = "cf-opt cf-reset";
+      reset.textContent = `↺ 원래 값으로 (${original || "없음"})`;
+      reset.addEventListener("click", (e) => { e.stopPropagation(); close(); setOverride(p, field, null); });
+      menu.appendChild(reset);
+    }
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = dd.classList.contains("open");
+      closeAllCfMenus(dd);
+      dd.classList.toggle("open", !isOpen);
+      menu.hidden = isOpen;
+    });
+    dd.appendChild(trigger);
+    dd.appendChild(menu);
+    el.innerHTML = "";
+    el.appendChild(dd);
+    // 소재처럼 여러 개를 고르는 칸은 하나 고른 뒤에도 메뉴를 열어 둔다.
+    if (multi && wasOpen) { dd.classList.add("open"); menu.hidden = false; }
   }
 
   function renderTaxonomyPanel() {
@@ -836,10 +1061,10 @@
   function renderYearList() {
     const wrap = document.getElementById("yearList");
     wrap.innerHTML = "";
-    const allBtn = document.getElementById("yearAllBtn");
-    allBtn.className = "fb" + (state.year === "all" ? " on" : "");
-    const allCnt = DATA.filter(p => matchFilters(p, { year: "all" })).length;
-    allBtn.innerHTML = `<span class="chev">${yearListOpen ? "&#9662;" : "&#9656;"}</span><span>All</span><span class="cnt">${allCnt}</span>`;
+    const allBtn = document.getElementById("yearHead");
+    // 다른 칸과 같은 모양 — 제목이 곧 토글이고 꺾쇠는 오른쪽 끝에 둔다.
+    allBtn.className = "sb-head" + (yearListOpen ? " open" : "");
+    allBtn.innerHTML = `<span class="chev">${yearListOpen ? "&#9662;" : "&#9656;"}</span><span>Year</span>`;
     allBtn.onclick = () => {
       if (state.year !== "all") { state.year = "all"; yearListOpen = true; refresh(); return; }
       yearListOpen = !yearListOpen;
@@ -850,7 +1075,7 @@
       const cnt = DATA.filter(p => matchFilters(p, { year: yb.key })).length;
       if (!cnt) return;
       const btn = document.createElement("button");
-      btn.className = "fb fb-sub" + (state.year === yb.key ? " on" : "");
+      btn.className = "fb" + (state.year === yb.key ? " on" : "");
       btn.innerHTML = yb.label + ` <span class="cnt">${cnt}</span>`;
       btn.onclick = () => { state.year = state.year === yb.key ? "all" : yb.key; refresh(); };
       wrap.appendChild(btn);
@@ -860,8 +1085,14 @@
   function renderCatList() {
     const wrap = document.getElementById("catList");
     wrap.innerHTML = "";
-    document.getElementById("catAllBtn").classList.toggle("on", state.cat.size === 0);
-    document.getElementById("cnt-cat-all").textContent = DATA.filter(p => matchFilters(p, { cat: "all" })).length;
+    const _ab = document.getElementById("catHead");
+    _ab.className = "sb-head" + (openSec.cat ? " open" : "");
+    _ab.innerHTML = `<span class="chev">${openSec.cat ? "&#9662;" : "&#9656;"}</span><span>Category</span>`;
+    _ab.onclick = () => {
+      if (state.cat.size) { state.cat.clear(); openSec.cat = true; refresh(); return; }
+      openSec.cat = !openSec.cat; renderCatList();
+    };
+    if (!openSec.cat) return;
     taxCategories.forEach(cat => {
       const cnt = DATA.filter(p => matchFilters(p, { cat: cat })).length;
       const btn = document.createElement("button");
@@ -875,8 +1106,14 @@
   function renderTypeList() {
     const wrap = document.getElementById("typeList");
     wrap.innerHTML = "";
-    document.getElementById("typeAllBtn").classList.toggle("on", state.type.size === 0);
-    document.getElementById("cnt-type-all").textContent = DATA.filter(p => matchFilters(p, { type: "all" })).length;
+    const _ab = document.getElementById("typeHead");
+    _ab.className = "sb-head" + (openSec.type ? " open" : "");
+    _ab.innerHTML = `<span class="chev">${openSec.type ? "&#9662;" : "&#9656;"}</span><span>Cover</span>`;
+    _ab.onclick = () => {
+      if (state.type.size) { state.type.clear(); openSec.type = true; refresh(); return; }
+      openSec.type = !openSec.type; renderTypeList();
+    };
+    if (!openSec.type) return;
     taxTypes.forEach(t => {
       const cnt = DATA.filter(p => matchFilters(p, { type: t })).length;
       const btn = document.createElement("button");
@@ -887,23 +1124,84 @@
     });
   }
 
+  function renderBaseList() {
+    const wrap = document.getElementById("baseList");
+    wrap.innerHTML = "";
+    const _ab = document.getElementById("baseHead");
+    _ab.className = "sb-head" + (openSec.base ? " open" : "");
+    _ab.innerHTML = `<span class="chev">${openSec.base ? "&#9662;" : "&#9656;"}</span><span>Base</span>`;
+    _ab.onclick = () => {
+      if (state.base.size) { state.base.clear(); openSec.base = true; refresh(); return; }
+      openSec.base = !openSec.base; renderBaseList();
+    };
+    if (!openSec.base) return;
+    BASES.forEach(b => {
+      const cnt = DATA.filter(p => matchFilters(p, { base: b })).length;
+      if (!cnt && !state.base.has(b)) return;
+      const btn = document.createElement("button");
+      btn.className = "fb" + (state.base.has(b) ? " on" : "");
+      btn.innerHTML = b + ` <span class="cnt">${cnt}</span>`;
+      btn.onclick = () => { if (state.base.has(b)) state.base.delete(b); else state.base.add(b); refresh(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderMatList() {
+    const wrap = document.getElementById("matList");
+    wrap.innerHTML = "";
+    const _ab = document.getElementById("matHead");
+    _ab.className = "sb-head" + (openSec.mat ? " open" : "");
+    _ab.innerHTML = `<span class="chev">${openSec.mat ? "&#9662;" : "&#9656;"}</span><span>Material</span>`;
+    _ab.onclick = () => {
+      if (state.mat.size) { state.mat.clear(); openSec.mat = true; refresh(); return; }
+      openSec.mat = !openSec.mat; renderMatList();
+    };
+    if (!openSec.mat) return;
+    MATERIALS.forEach(m => {
+      const cnt = DATA.filter(p => matchFilters(p, { mat: new Set([...state.mat, m]) })).length;
+      if (!cnt && !state.mat.has(m)) return;
+      const btn = document.createElement("button");
+      btn.className = "fb" + (state.mat.has(m) ? " on" : "");
+      btn.innerHTML = m + ` <span class="cnt">${cnt}</span>`;
+      btn.onclick = () => { if (state.mat.has(m)) state.mat.delete(m); else state.mat.add(m); refresh(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  // 가격은 사이드바에서 뺐다(참고값이라 거르는 기준으로 쓰기 어렵다).
+  // 상세 패널과 엑셀 내보내기에는 그대로 남아 있다.
+  function renderPriceList() {
+    const wrap = document.getElementById("priceList");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    document.getElementById("priceAllBtn").classList.toggle("on", state.price === "all");
+    document.getElementById("cnt-price-all").textContent = DATA.filter(p => matchFilters(p, { price: "all" })).length;
+    PRICE_BUCKETS.concat([{ key: "none", label: "가격 정보 없음" }]).forEach(pb => {
+      const cnt = DATA.filter(p => matchFilters(p, { price: pb.key })).length;
+      if (!cnt && state.price !== pb.key) return;
+      const btn = document.createElement("button");
+      btn.className = "fb" + (state.price === pb.key ? " on" : "");
+      btn.innerHTML = pb.label + ` <span class="cnt">${cnt}</span>`;
+      btn.onclick = () => { state.price = state.price === pb.key ? "all" : pb.key; refresh(); };
+      wrap.appendChild(btn);
+    });
+  }
+
   function renderBrandList() {
     const wrap = document.getElementById("brandList");
     wrap.innerHTML = "";
-    ["north-america", "europe", "asia"].forEach(cont => {
+    ["north-america", "europe", "korea", "asia"].forEach(cont => {
       const brandsInCont = BRANDS.filter(b => b[2] === cont);
       if (!brandsInCont.length) return;
 
-      // 지역 줄은 브랜드 수, 그 아래 브랜드 줄은 제품 수를 보여 준다.
-      // 지금 필터에 걸리는 제품이 하나도 없는 브랜드는 줄도 숫자도 빼서 둘이 어긋나지 않게 한다.
-      const liveBrands = brandsInCont.filter(
-        b => DATA.some(p => matchFilters(p, { brand: b[0], cont: "all" })));
-      if (!liveBrands.length) return;
+      // 지역 줄은 그 지역의 브랜드 수, 그 아래 브랜드 줄은 지금 걸리는 제품 수다.
+      // 둘 다 필터에 따라 줄을 빼지 않는다 — 빼면 누르려던 브랜드가 위로 밀려 움직인다.
+      // 걸리는 제품이 없는 브랜드는 숫자만 0 이 되고 흐려진다.
 
       const isOpen = expanded.has(cont);
       const header = document.createElement("button");
       header.className = "fb-cont" + (state.brand !== "all" && state.cont === cont ? " on" : "");
-      header.innerHTML = `<span class="chev">${isOpen ? "&#9662;" : "&#9656;"}</span><span>${contLabel[cont]}</span><span class="cnt">${liveBrands.length}</span>`;
+      header.innerHTML = `<span class="chev">${isOpen ? "&#9662;" : "&#9656;"}</span><span>${contLabel[cont]}</span><span class="cnt">${brandsInCont.length}</span>`;
       header.onclick = () => {
         if (isOpen) expanded.delete(cont); else expanded.add(cont);
         renderBrandList();
@@ -911,11 +1209,13 @@
       wrap.appendChild(header);
       if (!isOpen) return;
 
-      liveBrands.forEach(b => {
+      brandsInCont.forEach(b => {
         const btn = document.createElement("button");
-        btn.className = "fb fb-sub" + (state.brand === b[0] ? " on" : "");
         const cnt = DATA.filter(p => matchFilters(p, { brand: b[0], cont: "all" })).length;
+        btn.className = "fb fb-sub" + (state.brand === b[0] ? " on" : "")
+          + (cnt ? "" : " zero");
         btn.innerHTML = b[1] + ` <span class="cnt">${cnt}</span>`;
+        if (b[3]) btn.title = b[3];
         btn.onclick = () => {
           if (state.brand === b[0]) { state.brand = "all"; }
           else { state.brand = b[0]; state.cont = cont; }
@@ -941,11 +1241,19 @@
       const homeBtn = misc.homepage
         ? `<a class="bi-home-btn" href="${misc.homepage}" target="_blank" rel="noopener">${misc.name} Homepage &#8599;</a>`
         : "";
+      const nProd = DATA.filter(p => p.brand_id === state.brand).length;
       wrap.innerHTML = `
         <div class="brand-info">
           <div class="bi-logo-row">
             <div class="bi-logo-wrap">${logoHtml}</div>
             ${homeBtn}
+          </div>
+          <div class="bi-body">
+            <p class="bi-name">${meta ? meta[1] : ""}</p>
+            <div class="bi-facts">
+              ${meta && meta[3] ? `<div class="bi-fact"><b>Country</b>${meta[3]}</div>` : ""}
+              <div class="bi-fact"><b>Products</b>${nProd}</div>
+            </div>
           </div>
         </div>`;
       if (brandDocOpen) closeBrandDoc(false);
@@ -964,6 +1272,7 @@
           <p class="bi-name">${meta ? meta[1] : ""}</p>
           <p class="bi-summary">${info.summary || ""}</p>
           <div class="bi-facts">
+            ${meta && meta[3] ? `<div class="bi-fact"><b>Country</b>${meta[3]}</div>` : ""}
             ${info.founded ? `<div class="bi-fact"><b>Founded</b>${info.founded}</div>` : ""}
             ${info.hq ? `<div class="bi-fact"><b>HQ</b>${info.hq}</div>` : ""}
             ${info.signature ? `<div class="bi-fact"><b>Signature</b>${info.signature}</div>` : ""}
@@ -1012,19 +1321,165 @@
     else if (s.cat && s.cat !== "all" && effCat(p) !== s.cat) return false;
     if (s.type instanceof Set) { if (s.type.size && !s.type.has(effType(p))) return false; }
     else if (s.type && s.type !== "all" && effType(p) !== s.type) return false;
+    if (s.base instanceof Set) { if (s.base.size && !s.base.has(effBase(p))) return false; }
+    else if (s.base && s.base !== "all" && effBase(p) !== s.base) return false;
+    if (s.mat instanceof Set) { if (s.mat.size) { const m = matsOf(p); for (const x of s.mat) if (!m.includes(x)) return false; } }
+    else if (s.mat && s.mat !== "all" && !matsOf(p).includes(s.mat)) return false;
     if (s.brand && s.brand !== "all" && p.brand_id !== s.brand) return false;
     if (s.year && s.year !== "all" && p.year_bucket !== s.year) return false;
+    if (s.price && s.price !== "all" && p.price_bucket !== s.price) return false;
     if (s.q) {
       const q = s.q.toLowerCase();
-      if (!(p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q))) return false;
+      if (!(p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.designer || "").toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q))) return false;
     }
     return true;
   }
 
+  // ---- 정렬 · 비교 · 엑셀 내보내기 ----
+  let sortKey = "";
+  const yearNum = (p) => { const m = String(p.year || "").match(/\d{4}/); return m ? +m[0] : null; };
+  function sortList(list) {
+    if (!sortKey) return list;
+    const arr = list.slice();
+    const last = (v, asc) => v == null ? (asc ? Infinity : -Infinity) : v;
+    if (sortKey === "price-asc") arr.sort((a, b) => last(a.price_krw, true) - last(b.price_krw, true));
+    if (sortKey === "price-desc") arr.sort((a, b) => last(b.price_krw, false) - last(a.price_krw, false));
+    if (sortKey === "year-desc") arr.sort((a, b) => last(yearNum(b), false) - last(yearNum(a), false));
+    if (sortKey === "year-asc") arr.sort((a, b) => last(yearNum(a), true) - last(yearNum(b), true));
+    if (sortKey === "brand") arr.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
+    return arr;
+  }
+  let compareList = [];
+  const CMP_MAX = 4;
+  function toggleCompare(p) {
+    const i = compareList.indexOf(p);
+    if (i >= 0) compareList.splice(i, 1);
+    else {
+      if (compareList.length >= CMP_MAX) { alert(`비교는 ${CMP_MAX}개까지 담을 수 있어요.`); return; }
+      compareList.push(p);
+    }
+    updateCompareUi();
+  }
+  function updateCompareUi() {
+    gridCards.forEach(({ card }) => {
+      const b = card.querySelector(".cmp-btn");
+      const on = compareList.includes(card._p);
+      b.classList.toggle("on", on);
+      b.textContent = on ? "✓ 비교" : "+ 비교";
+    });
+    document.getElementById("cmpTray").classList.toggle("show", compareList.length > 0);
+    document.getElementById("cmpThumbs").innerHTML = compareList.map(p => `<img src="${p.images[0] || ""}" alt="">`).join("");
+    document.getElementById("cmpLbl").textContent = `${compareList.length}개 담음`;
+  }
+  const fmtKrw = (p) => p.price_krw ? "₩" + p.price_krw.toLocaleString("ko-KR") : "";
+  const EXPORT_COLS = [
+    ["브랜드", p => p.brand], ["제품명", p => p.name], ["국가", p => (BRANDS.find(b => b[0] === p.brand_id) || [])[3] || ""],
+    ["카테고리", p => effCat(p) || ""], ["외피", p => effType(p) || ""], ["베이스", p => effBase(p) || ""],
+    ["출시연도", p => p.year || ""], ["디자이너", p => p.designer || ""], ["가격", p => p.price || ""],
+    ["원화 환산(참고)", p => fmtKrw(p)], ["설명", p => p.desc || ""], ["제품 페이지", p => p.url || ""], ["사진", p => p.images[0] || ""],
+  ];
+  function downloadCsv(list, name) {
+    const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    const abs = (u) => /^https?:/.test(u) ? u : new URL(u, location.href).href;
+    const rows = [EXPORT_COLS.map(c => esc(c[0])).join(",")].concat(
+      list.map(p => EXPORT_COLS.map(([h, f]) => esc(h === "사진" ? abs(f(p)) : f(p))).join(",")));
+    const blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function openCompare() {
+    const rows = [
+      ["", p => `<img src="${p.images[0] || ""}" alt=""><div class="nm" style="margin-top:8px">${p.name}</div><div style="color:var(--muted)">${p.brand}</div><button class="rm" data-pid="${p.pid}">빼기</button>`],
+      ["가격", p => p.price ? p.price + (p.price_krw && !/원/.test(p.price) ? `<br><span style="color:var(--muted)">≈ ${fmtKrw(p)}</span>` : "") : "—"],
+      ["출시연도", p => p.year || "—"], ["디자이너", p => p.designer || "—"],
+      ["카테고리", p => effCat(p) || "—"], ["외피", p => effType(p) || "—"], ["베이스", p => effBase(p) || "—"],
+      ["국가", p => (BRANDS.find(b => b[0] === p.brand_id) || [])[3] || "—"], ["설명", p => p.desc || "—"],
+      ["링크", p => p.url ? `<a href="${p.url}" target="_blank" rel="noopener">제품 페이지 ↗</a>` : "—"],
+    ];
+    document.getElementById("cmpBody").innerHTML = `<table class="cmp-table"><colgroup><col style="width:92px">${compareList.map(() => "<col>").join("")}</colgroup>` +
+      rows.map(([h, f]) => `<tr><th>${h}</th>${compareList.map(p => `<td>${f(p)}</td>`).join("")}</tr>`).join("") + "</table>";
+    document.querySelectorAll("#cmpBody .rm").forEach(b => b.addEventListener("click", () => {
+      const p = compareList.find(x => x.pid === b.dataset.pid);
+      if (p) toggleCompare(p);
+      if (compareList.length) openCompare(); else document.getElementById("cmpBg").classList.remove("open");
+    }));
+    document.getElementById("cmpBg").classList.add("open");
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+  document.getElementById("cmpGo").addEventListener("click", openCompare);
+  document.getElementById("cmpClose").addEventListener("click", () => document.getElementById("cmpBg").classList.remove("open"));
+  document.getElementById("cmpBg").addEventListener("click", (e) => { if (e.target.id === "cmpBg") e.currentTarget.classList.remove("open"); });
+  document.getElementById("cmpClear").addEventListener("click", () => { compareList = []; updateCompareUi(); });
+  document.getElementById("cmpExport").addEventListener("click", () => downloadCsv(compareList, `chair-compare-${today()}.csv`));
+  document.getElementById("exportListBtn").addEventListener("click", () => downloadCsv(sortList(DATA.filter(p => matchFilters(p))), `chair-list-${today()}.csv`));
+  document.getElementById("sortSel").addEventListener("change", (e) => { sortKey = e.target.value; renderGrid(); });
+
+  // 화면 폭으로만 줄 수를 정한다(상세 화면이 열려 카드 폭이 줄어도 줄 수와 순서는 그대로).
+  function gridColumnCount() {
+    const w = window.innerWidth;
+    return w > 1500 ? 4 : w > 1100 ? 3 : 2;
+  }
+  // 로고는 넓이를 기준으로 맞춘다 — 높이만 맞추면 긴 워드마크가 거대해 보이고,
+  // 폭만 맞추면 네모난 심볼이 작아 보인다. 둘 다 묶어 두면 비율대로 제각각이 된다.
+  // 넓이를 그대로 맞추면(h = √(A/ar)) 가로로 긴 마크가 지나치게 납작해진다.
+  // 높이 맞추기(지수 0)와 넓이 맞추기(지수 0.5) 사이인 0.2 를 쓴다 — 로고가 거의 글자라
+  // 사람 눈에는 글자 높이가 곧 크기로 보인다. 그래서 높이 맞추기 쪽에 가깝게 둔다.
+  // 로고 154종의 가로세로 비가 0.58 부터 15.8 까지인데, 이 값이면 대부분(2~8)이 9~13px 에 모인다.
+  const LOGO_H0 = 20, LOGO_P = 0.20, LOGO_MIN_H = 9, LOGO_MAX_H = 20, LOGO_MAX_W = 150;
+  function fitLogo(img) {
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) return;                 // 내부 크기가 없는 SVG 는 CSS 기본값으로 둔다
+    const ar = nw / nh;
+    // 좁은 화면은 카드 폭이 절반이라 한 단계 줄인다.
+    const k = window.innerWidth <= 560 ? 0.8 : 1;
+    let h = Math.min(LOGO_MAX_H * k, Math.max(LOGO_MIN_H, LOGO_H0 * k / Math.pow(ar, LOGO_P)));
+    let w = h * ar;
+    if (w > LOGO_MAX_W * k) { w = LOGO_MAX_W * k; h = w / ar; }
+    img.style.height = h.toFixed(1) + "px";
+    img.style.width = w.toFixed(1) + "px";
+    img.style.maxHeight = "none";
+    img.style.maxWidth = "none";
+  }
+  function hookLogo(card) {
+    const img = card.querySelector(".logochip img");
+    if (!img) return;
+    if (img.complete && img.naturalWidth) fitLogo(img);
+    else img.addEventListener("load", () => fitLogo(img), { once: true });
+  }
+  let gridCards = [];
+  let gridCols = 0;
+  function layoutGrid() {
+    const grid = document.getElementById("grid");
+    const n = gridColumnCount();
+    gridCols = n;
+    grid.innerHTML = "";
+    const cols = [], heights = [];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("div");
+      c.className = "mcol";
+      grid.appendChild(c);
+      cols.push(c); heights.push(0);
+    }
+    // 카드 높이는 사진 비율(+ 아래 글 영역 어림값)로 계산한다 — 사진이 뜨기 전에 자리가 정해진다.
+    gridCards.forEach(({ card, ratio }) => {
+      let k = 0;
+      for (let i = 1; i < n; i++) if (heights[i] < heights[k] - 1) k = i;
+      cols[k].appendChild(card);
+      heights[k] += (ratio || 1) + 0.45;
+    });
+  }
+  window.addEventListener("resize", () => {
+    if (gridCards.length && gridColumnCount() !== gridCols) layoutGrid();
+  });
+
   function renderGrid() {
     const grid = document.getElementById("grid");
     grid.innerHTML = "";
-    const list = DATA.filter(p => matchFilters(p));
+    gridCards = [];
+    const list = sortList(DATA.filter(p => matchFilters(p)));
     document.getElementById("gridMeta").textContent = list.length + "개 제품";
     if (list.length === 0) {
       grid.innerHTML = '<div class="state"><div class="ico">&#129681;</div><p>조건에 맞는 제품이 없습니다.</p></div>';
@@ -1034,18 +1489,18 @@
       const card = document.createElement("div");
       card.className = "card" + (selected === p ? " sel" : "");
       const logoHtml = p.logo
-        ? `<div class="logochip" data-brand="${p.brand_id}"><img src="${p.logo}" alt="${p.brand}"></div>`
+        ? `<div class="logochip" data-brand="${p.brand_id}"><img src="${p.logo}" alt="${p.brand}" onload="if(this.naturalWidth/this.naturalHeight<1.8)this.parentNode.classList.add('sq')"></div>`
         : `<div class="logochip textonly">${p.brand}</div>`;
       const pCat = effCat(p), pType = effType(p);
       card.innerHTML = `
-        <div class="imgwrap">
+        <div class="imgwrap"${p.img_ratio ? ` style="aspect-ratio: 1 / ${p.img_ratio}"` : ""}>
           <img class="pimg" src="${(p.images[0] || "")}" alt="${p.name}" loading="lazy" onerror="this.style.opacity=0">
-          ${logoHtml}
           <button class="copy-btn" title="이미지 복사">${COPY_ICON}</button>
+          <button class="cmp-btn${compareList.includes(p) ? " on" : ""}" title="비교할 제품으로 담기">${compareList.includes(p) ? "✓ 비교" : "+ 비교"}</button>
         </div>
         <div class="body">
+          ${logoHtml}
           <p class="pname">${p.name}</p>
-          <p class="brandname">${p.brand}</p>
           <div class="tags">
             <span class="tag cont-${p.continent}">${contLabel[p.continent]}</span>
             ${pCat ? `<span class="tag">${pCat}</span>` : ""}
@@ -1055,11 +1510,21 @@
           <span class="price">${p.price || ""}</span>
         </div>`;
       card.querySelector(".copy-btn").addEventListener("click", (e) => { e.stopPropagation(); copyImage((p.images[0] || ""), e.currentTarget); });
+      card.querySelector(".cmp-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleCompare(p); });
+      hookLogo(card);
       const logoChip = card.querySelector(".logochip");
       if (logoChip) logoChip.addEventListener("click", (e) => { e.stopPropagation(); filterByBrand(p); });
       card.addEventListener("click", () => selectCard(p));
-      grid.appendChild(card);
+      card._p = p;
+      gridCards.push({ card, ratio: p.img_ratio });
     });
+    layoutGrid();
+    updateCompareUi();
+  }
+
+  // 카드를 고를 때는 목록을 다시 그리지 않고 선택 표시만 바꾼다(스크롤·배치가 그대로 유지된다).
+  function markSelected() {
+    gridCards.forEach(({ card }) => card.classList.toggle("sel", card._p === selected));
   }
 
   function filterByBrand(p) {
@@ -1085,16 +1550,13 @@
     document.getElementById("dName").textContent = p.name;
     document.getElementById("dDesc").textContent = p.desc;
     document.getElementById("dPriceRow").style.display = p.price ? "" : "none";
-    document.getElementById("dPrice").textContent = p.price || "";
+    document.getElementById("dPrice").textContent = p.price ? p.price + (p.price_krw && !/원/.test(p.price) ? `  (≈ ₩${p.price_krw.toLocaleString("ko-KR")})` : "") : "";
     document.getElementById("dYear").textContent = p.year || "미상";
-    renderClassifyRow("dCategory", "category", p, taxCategories);
-    renderClassifyRow("dType", "type", p, taxTypes);
-    document.getElementById("dMaterial").textContent = p.material || "—";
-    document.getElementById("dBase").textContent = p.base || "—";
+    renderDetailClassify(p);
     document.getElementById("dDesigner").textContent = p.designer || "—";
     document.getElementById("dLink").href = p.url;
     renderDots();
-    renderGrid();
+    markSelected();
     if (record !== false) pushNav({ type: "detail", product: p });
     updateNavButtons();
   }
@@ -1102,7 +1564,7 @@
   function closeDetail(record) {
     selected = null;
     document.getElementById("detail").classList.add("hide");
-    renderGrid();
+    markSelected();
     if (record !== false) pushNav({ type: "home" });
     updateNavButtons();
   }
@@ -1146,7 +1608,7 @@
   }
 
   function goHome() {
-    state = { cont: "all", cat: "all", type: "all", brand: "all", year: "all", q: "" };
+    state = { cont: "all", cat: new Set(), type: new Set(), mat: new Set(), base: new Set(), price: "all", brand: "all", year: "all", q: "" };
     document.getElementById("searchInp").value = "";
     if (brandDocOpen) closeBrandDoc(false);
     if (selected) closeDetail(false);
@@ -1171,6 +1633,8 @@
     renderYearList();
     renderCatList();
     renderTypeList();
+    renderBaseList();
+    renderMatList();
     renderBrandList();
     renderBrandInfo();
     renderGrid();
@@ -1180,14 +1644,11 @@
     state.cont = "all"; state.brand = "all"; refresh();
   });
 
-  document.getElementById("typeAllBtn").addEventListener("click", () => {
-    state.type = new Set(); refresh();
-  });
-
-  document.getElementById("catAllBtn").addEventListener("click", () => {
-    state.cat = new Set(); refresh();
-  });
-
+  
+  
+  
+  
+  
   document.getElementById("searchInp").addEventListener("input", (e) => {
     state.q = e.target.value;
     renderGrid();
@@ -1203,8 +1664,9 @@
       get("scripts/image_manifest.json"),
       get("scripts/brand_history.json"),
     ]);
-    ({ DATA, BRANDS, CATEGORIES, YEAR_BUCKETS, TYPES, BRAND_HISTORY, BRAND_MISC } =
+    ({ DATA, BRANDS, CATEGORIES, YEAR_BUCKETS, PRICE_BUCKETS, TYPES, BRAND_HISTORY, BRAND_MISC } =
       ChairData.buildLibrary(products, manifest, history, window.CHAIR_IMAGE_BASE));
+    DATA.forEach(p => { p.designer = normDesigner(p.designer); });
   }
 
   async function boot() {
@@ -1222,9 +1684,123 @@
     document.getElementById("productCount").textContent = DATA.length;
     taxCategories = CATEGORIES.slice();
     taxTypes = TYPES.slice();
+    BASES = ChairData.BASES.filter(b => DATA.some(p => p.base === b))
+      .concat([...new Set(DATA.map(p => p.base).filter(b => b && !ChairData.BASES.includes(b)))]);
     refresh();
     initClassifyDb();
+    initServerEdit();
   }
+
+  // ---- 업데이트 내역 ----
+  // 새 것을 맨 위에 넣는다. kind: add(제품 추가) · fix(정리·수정) · ui(화면).
+  // 맨 위 날짜와 항목을 사이드바 한 줄로 보이고, 누르면 날짜별 내역 창을 연다.
+  // 마지막으로 열어 본 날짜 뒤에 새 내역이 있으면 작은 점만 찍는다.
+  const CHANGELOG = [
+   {
+    "date": "2026-12-07",
+    "items": [
+     {
+      "kind": "add",
+      "text": "2025~26 신제품 23건 — AIS Reshape · Allseating Olive · Via Breya 2 · Halcon FERRA(새 브랜드) · Keilhauer Etta 3 · Boss Design Lucy · Nya · Thonet 521 · Pedrali Opale 3 · Kinnarps Primo · Steelcase Series M · Itoki NII 3 · HAY 3 · Muuto Close to Heart"
+     },
+     {
+      "kind": "ui",
+      "text": "업데이트 내역을 볼 수 있게 했습니다"
+     }
+    ]
+   },
+   {
+    "date": "2026-11-13",
+    "items": [
+     {
+      "kind": "add",
+      "text": "빌크한 · 휴먼스케일 · 테크니온 · 오카무라 · 고쿠요 54건 — 보류분 정리"
+     },
+     {
+      "kind": "add",
+      "text": "스틸케이스 22건 · 인터스툴 22건"
+     },
+     {
+      "kind": "fix",
+      "text": "디자이너 근거 장부를 만들고 비트라 37 · 놀 36 · 허먼밀러 29 · 하워스 29건을 근거와 함께 되살림"
+     }
+    ]
+   },
+   {
+    "date": "2026-11-11",
+    "items": [
+     {
+      "kind": "fix",
+      "text": "근거를 대지 못한 디자이너 232건을 화면에서 내림"
+     },
+     {
+      "kind": "ui",
+      "text": "분류 칸을 접어 두고 Type을 Cover로, 사이드바에서 가격 칸을 뺌"
+     },
+     {
+      "kind": "ui",
+      "text": "디자이너 이름으로도 검색 · 브랜드 로고를 제품명 위로"
+     }
+    ]
+   },
+   {
+    "date": "2026-11-10",
+    "items": [
+     {
+      "kind": "ui",
+      "text": "지역 구분을 소파와 맞춤 — 한국을 따로, 터키는 유럽"
+     }
+    ]
+   },
+   {
+    "date": "2026-11-05",
+    "items": [
+     {
+      "kind": "fix",
+      "text": "공식·수상 자료로 디자이너 38건 · 출시 연도 4건 보충"
+     }
+    ]
+   },
+   {
+    "date": "2026-11-02",
+    "items": [
+     {
+      "kind": "ui",
+      "text": "정렬 · 비교 · 엑셀 내보내기, 앱 안에서 소파 화면 열기"
+     },
+     {
+      "kind": "fix",
+      "text": "여러 의자가 같이 찍힌 사진 33장을 의자 하나로 자름"
+     }
+    ]
+   }
+  ];
+  (function initUpdates() {
+    const btn = document.getElementById("updBtn");
+    if (!CHANGELOG.length) { btn.style.display = "none"; return; }
+    const KIND = { add: "추가", fix: "정리", ui: "화면" };
+    const md = (d) => { const [, m, dd] = d.split("-"); return Number(m) + "." + Number(dd); };
+    const top = CHANGELOG[0];
+    document.getElementById("updDate").textContent = md(top.date) + " 업데이트";
+    document.getElementById("updText").textContent = top.items.map(i => i.text.split(" — ")[0]).join(" · ");
+    const SEEN = "chairLibUpdSeen";
+    let seen = ""; try { seen = localStorage.getItem(SEEN) || ""; } catch (e) {}
+    if (seen < top.date) btn.classList.add("new");
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    document.getElementById("updBody").innerHTML = CHANGELOG.map(e =>
+      `<div class="upd-day"><h4>${e.date.replace(/-/g, ".")}</h4><ul>` +
+      e.items.map(i => `<li><span class="k">${KIND[i.kind] || ""}</span><span>${esc(i.text)}</span></li>`).join("") +
+      `</ul></div>`).join("");
+    const bg = document.getElementById("updBg");
+    btn.addEventListener("click", () => {
+      bg.classList.add("open");
+      btn.classList.remove("new");
+      try { localStorage.setItem(SEEN, top.date); } catch (e) {}
+    });
+    document.getElementById("updClose").addEventListener("click", () => bg.classList.remove("open"));
+    bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") bg.classList.remove("open"); });
+  })();
 
   boot();
 </script>
