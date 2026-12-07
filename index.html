@@ -1693,8 +1693,8 @@
   }
 
   // ---- 업데이트 내역 ----
-  // 새 것을 맨 위에 넣는다. kind: add(제품 추가) · fix(정리·수정) · ui(화면).
-  // 맨 위 날짜와 항목을 사이드바 한 줄로 보이고, 누르면 날짜별 내역 창을 연다.
+  // 제품에 관한 것만 적는다(화면 개편은 적지 않는다). 새 것을 맨 위에 넣는다. kind: add(제품 추가) · fix(제품 정보 정리·수정).
+  // 맨 위 날짜와 항목을 메뉴 맨 아래 한 줄로 보이고, 누르면 날짜별 내역 창을 연다.
   // 마지막으로 열어 본 날짜 뒤에 새 내역이 있으면 작은 점만 찍는다.
   const CHANGELOG = [
    {
@@ -1703,10 +1703,6 @@
      {
       "kind": "add",
       "text": "2025~26 신제품 23건 — AIS Reshape · Allseating Olive · Via Breya 2 · Halcon FERRA(새 브랜드) · Keilhauer Etta 3 · Boss Design Lucy · Nya · Thonet 521 · Pedrali Opale 3 · Kinnarps Primo · Steelcase Series M · Itoki NII 3 · HAY 3 · Muuto Close to Heart"
-     },
-     {
-      "kind": "ui",
-      "text": "업데이트 내역을 볼 수 있게 했습니다"
      }
     ]
    },
@@ -1733,23 +1729,6 @@
      {
       "kind": "fix",
       "text": "근거를 대지 못한 디자이너 232건을 화면에서 내림"
-     },
-     {
-      "kind": "ui",
-      "text": "분류 칸을 접어 두고 Type을 Cover로, 사이드바에서 가격 칸을 뺌"
-     },
-     {
-      "kind": "ui",
-      "text": "디자이너 이름으로도 검색 · 브랜드 로고를 제품명 위로"
-     }
-    ]
-   },
-   {
-    "date": "2026-11-10",
-    "items": [
-     {
-      "kind": "ui",
-      "text": "지역 구분을 소파와 맞춤 — 한국을 따로, 터키는 유럽"
      }
     ]
    },
@@ -1765,10 +1744,6 @@
    {
     "date": "2026-11-02",
     "items": [
-     {
-      "kind": "ui",
-      "text": "정렬 · 비교 · 엑셀 내보내기, 앱 안에서 소파 화면 열기"
-     },
      {
       "kind": "fix",
       "text": "여러 의자가 같이 찍힌 사진 33장을 의자 하나로 자름"
