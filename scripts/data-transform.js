@@ -106,6 +106,7 @@
           url: p.url,
           images,
           img_ratio: p.img_ratio || null,
+          added: p.added || null,   // 라이브러리에 처음 들어온 날 — '새 제품' 점에 쓴다
         });
       }
     }

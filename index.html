@@ -136,6 +136,16 @@
   .fb-sub.zero { opacity: 0.38; }
   .fb-sub.zero.on { opacity: 1; }
   /* 업데이트 내역 — 메뉴 맨 아래 한 줄. 누르면 내역 창이 열린다 */
+  /* 새 제품 점 — 최근 들어온 제품이 있는 브랜드·지역 줄. 날짜가 지나면 저절로 사라진다 */
+  .new-dot { position: relative; display: inline-block; width: 7px; height: 7px; margin-left: 6px; flex-shrink: 0;
+    border-radius: 50%; background: #e0311c; vertical-align: middle; cursor: help; }
+  .new-dot::before { content: ""; position: absolute; inset: -6px; }  /* 작은 점도 마우스로 잡기 쉽게 */
+  .fb.on .new-dot { background: #fff; }
+  .new-tip { position: fixed; z-index: 9999; max-width: 300px; padding: 9px 11px; border-radius: 8px;
+    background: #1d1d1b; color: #fff; font-size: 12px; line-height: 1.55; pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,.18); display: none; }
+  .new-tip b { display: block; margin-bottom: 3px; font-size: 12px; }
+  .new-tip .s { opacity: .65; }
   .sb-upd { display: flex; align-items: baseline; gap: 6px; width: calc(100% - 32px); margin: 0 16px 16px; padding: 7px 9px;
     border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink-soft);
     font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
@@ -1188,9 +1198,53 @@
     });
   }
 
+  // ---- 새 제품 점 ----
+  // 라이브러리에 들어온 날(added)이 NEW_DAYS 일 안인 제품이 있으면 브랜드·지역 줄에 빨간 점을 찍는다.
+  // 날짜만 보고 정하므로 기간이 지나면 손대지 않아도 사라진다. 점에 마우스를 올리면 제품을 띄운다.
+  const NEW_DAYS = 14;
+  function newByBrand() {
+    const out = {}, now = Date.now();
+    DATA.forEach(p => {
+      const t = p.added ? Date.parse(p.added) : 0;
+      if (t && now - t < NEW_DAYS * 864e5) (out[p.brand_id] = out[p.brand_id] || []).push(p);
+    });
+    return out;
+  }
+  function newEsc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+  function newMd(d) { const a = d.split("-"); return (+a[1]) + "." + (+a[2]); }
+  function newTipHtml(el) {
+    const nb = newByBrand();
+    if (el.dataset.brand) {
+      const list = nb[el.dataset.brand] || [];
+      return `<b>새 제품 ${list.length}건</b>` + list.map(p =>
+        `· ${newEsc(p.name)} <span class="s">${newMd(p.added)} 추가</span>`).join("<br>");
+    }
+    const ids = BRANDS.filter(b => b[2] === el.dataset.cont && nb[b[0]]);
+    const total = ids.reduce((s, b) => s + nb[b[0]].length, 0);
+    return `<b>새 제품 ${total}건</b>` + ids.map(b => `· ${newEsc(b[1])} <span class="s">${nb[b[0]].length}건</span>`).join("<br>");
+  }
+  (function initNewTip() {
+    const tip = document.createElement("div");
+    tip.className = "new-tip";
+    document.body.appendChild(tip);
+    const list = document.getElementById("brandList");
+    list.addEventListener("mouseover", e => {
+      const dot = e.target.closest(".new-dot");
+      if (!dot) { tip.style.display = "none"; return; }
+      tip.innerHTML = newTipHtml(dot);
+      tip.style.display = "block";
+      const r = dot.getBoundingClientRect();
+      const top = Math.min(r.top - 6, innerHeight - tip.offsetHeight - 8);
+      tip.style.left = (r.right + 10) + "px";
+      tip.style.top = Math.max(8, top) + "px";
+    });
+    list.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  })();
+
   function renderBrandList() {
     const wrap = document.getElementById("brandList");
     wrap.innerHTML = "";
+    const nb = newByBrand();
     ["north-america", "europe", "korea", "asia"].forEach(cont => {
       const brandsInCont = BRANDS.filter(b => b[2] === cont);
       if (!brandsInCont.length) return;
@@ -1202,7 +1256,7 @@
       const isOpen = expanded.has(cont);
       const header = document.createElement("button");
       header.className = "fb-cont" + (state.brand !== "all" && state.cont === cont ? " on" : "");
-      header.innerHTML = `<span class="chev">${isOpen ? "&#9662;" : "&#9656;"}</span><span>${contLabel[cont]}</span><span class="cnt">${brandsInCont.length}</span>`;
+      header.innerHTML = `<span class="chev">${isOpen ? "&#9662;" : "&#9656;"}</span><span>${contLabel[cont]}</span>${brandsInCont.some(b => nb[b[0]]) ? `<span class="new-dot" data-cont="${cont}"></span>` : ""}<span class="cnt">${brandsInCont.length}</span>`;
       header.onclick = () => {
         if (isOpen) expanded.delete(cont); else expanded.add(cont);
         renderBrandList();
@@ -1215,7 +1269,7 @@
         const cnt = DATA.filter(p => matchFilters(p, { brand: b[0], cont: "all" })).length;
         btn.className = "fb fb-sub" + (state.brand === b[0] ? " on" : "")
           + (cnt ? "" : " zero");
-        btn.innerHTML = b[1] + ` <span class="cnt">${cnt}</span>`;
+        btn.innerHTML = b[1] + (nb[b[0]] ? `<span class="new-dot" data-brand="${b[0]}"></span>` : "") + ` <span class="cnt">${cnt}</span>`;
         if (b[3]) btn.title = b[3];
         btn.onclick = () => {
           if (state.brand === b[0]) { state.brand = "all"; }
