@@ -486,6 +486,17 @@
     .hdr-stats { display: none; }
     .hdr-search { flex: 1; }
   }
+  /* ---- 모아두기(하트) ---- */
+  .fav-btn {
+    position: absolute; top: 9px; left: 9px; width: 26px; height: 26px; padding: 0; border-radius: 7px; border: none;
+    background: rgba(36,31,25,0.55); color: #fff; font-size: 14px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s, background .15s; z-index: 2;
+  }
+  .imgwrap:hover .fav-btn, .fav-btn.on { opacity: 1; }
+  .fav-btn:hover { background: rgba(36,31,25,0.85); }
+  .fav-btn.on { background: var(--accent); }
+  .gb-btn.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  @media (max-width: 860px) { .fav-btn { opacity: 1; width: 22px; height: 22px; top: 7px; left: 7px; font-size: 12px; } }
   /* ---- 걸려 있는 조건 칩 ---- */
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
   .chips:empty { display: none; }
@@ -612,6 +623,7 @@
       <div class="grid-bar">
         <div class="grid-meta" id="gridMeta"></div>
         <div class="grow"></div>
+        <button class="gb-btn" id="favBtn" title="모아둔 제품만 보기"></button>
         <select class="gb-select" id="sortSel" title="정렬">
           <option value="">기본 순서</option>
           <option value="price-asc">가격 낮은 순</option>
@@ -749,7 +761,7 @@
 
   const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M4 16V4a2 2 0 0 1 2-2h10"></path></svg>';
 
-  let state = { cont: "all", cat: new Set(), type: new Set(), mat: new Set(), base: new Set(), price: "all", brand: "all", year: "all", q: "" };
+  let state = { cont: "all", cat: new Set(), type: new Set(), mat: new Set(), base: new Set(), price: "all", brand: "all", year: "all", fav: "all", q: "" };
   const MATERIALS = ChairData.MATERIALS;
   const matsOf = (p) => (effMat(p) || "").split(" · ").filter(Boolean);
   let expanded = new Set();
@@ -1427,6 +1439,7 @@
     if (s.brand && s.brand !== "all" && p.brand_id !== s.brand) return false;
     if (s.year && s.year !== "all" && p.year_bucket !== s.year) return false;
     if (s.price && s.price !== "all" && p.price_bucket !== s.price) return false;
+    if (s.fav === "on" && !favSet.has(p.pid)) return false;
     if (s.q) {
       const q = s.q.toLowerCase();
       if (!(p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.designer || "").toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q))) return false;
@@ -1592,6 +1605,7 @@
         <div class="imgwrap"${p.img_ratio ? ` style="aspect-ratio: 1 / ${p.img_ratio}"` : ""}>
           <img class="pimg" src="${(p.images[0] || "")}" alt="${p.name}" loading="lazy" onload="this.style.opacity=1" onerror="this.style.opacity=0">
           <button class="copy-btn" title="이미지 복사">${COPY_ICON}</button>
+          <button class="fav-btn"></button>
           <button class="cmp-btn${compareList.includes(p) ? " on" : ""}" title="비교할 제품으로 담기">${compareList.includes(p) ? "✓ 비교" : "+ 비교"}</button>
         </div>
         <div class="body">
@@ -1607,6 +1621,9 @@
         </div>`;
       card.querySelector(".copy-btn").addEventListener("click", (e) => { e.stopPropagation(); copyImage((p.images[0] || ""), e.currentTarget); });
       card.querySelector(".cmp-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleCompare(p); });
+      const favB = card.querySelector(".fav-btn");
+      paintFav(favB, p);
+      favB.addEventListener("click", (e) => { e.stopPropagation(); toggleFav(p, favB); });
       hookLogo(card);
       const logoChip = card.querySelector(".logochip");
       if (logoChip) logoChip.addEventListener("click", (e) => { e.stopPropagation(); filterByBrand(p); });
@@ -1738,7 +1755,7 @@
   }
 
   function goHome() {
-    state = { cont: "all", cat: new Set(), type: new Set(), mat: new Set(), base: new Set(), price: "all", brand: "all", year: "all", q: "" };
+    state = { cont: "all", cat: new Set(), type: new Set(), mat: new Set(), base: new Set(), price: "all", brand: "all", year: "all", fav: "all", q: "" };
     document.getElementById("searchInp").value = "";
     if (brandDocOpen) closeBrandDoc(false);
     if (selected) closeDetail(false);
@@ -1759,7 +1776,30 @@
   });
 
   // ---- 걸려 있는 조건을 목록 위에 칩으로 보인다. 누르면 그 조건만 풀린다. ----
+  // ---- 모아두기(하트) — 이 브라우저에만 저장한다. 모아둔 것만 골라 보고, 그 목록을 엑셀로 내보낼 수 있다. ----
+  const FAV_KEY = "chairLibFav";
+  let favSet = new Set();
+  try { favSet = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); } catch (e) {}
+  function paintFav(btn, p) {
+    const on = favSet.has(p.pid);
+    btn.classList.toggle("on", on);
+    btn.textContent = on ? "♥" : "♡";
+    btn.title = on ? "모아둔 것에서 빼기" : "모아두기";
+  }
+  function updateFavBtn() {
+    const b = document.getElementById("favBtn");
+    b.classList.toggle("on", state.fav === "on");
+    b.textContent = (state.fav === "on" ? "♥" : "♡") + " 모아둔 것 " + favSet.size;
+  }
+  function toggleFav(p, btn) {
+    if (favSet.has(p.pid)) favSet.delete(p.pid); else favSet.add(p.pid);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify([...favSet])); } catch (e) {}
+    if (state.fav === "on") refresh(); else { paintFav(btn, p); updateFavBtn(); }
+  }
+  document.getElementById("favBtn").addEventListener("click", () => { state.fav = state.fav === "on" ? "all" : "on"; refresh(); });
+
   function chipLabel(k, v) {
+    if (k === "fav") return "모아둔 것";
     if (k === "brand") { const b = BRANDS.find(x => x[0] === v); return b ? b[1] : v; }
     if (k === "year") { const y = YEAR_BUCKETS.find(x => x.key === v); return y ? y.label : v; }
     if (k === "price") { const y = PRICE_BUCKETS.find(x => x.key === v); return y ? y.label : v; }
@@ -1777,6 +1817,7 @@
     return out;
   }
   function renderChips() {
+    updateFavBtn();
     const wrap = document.getElementById("chips");
     wrap.innerHTML = "";
     const list = activeChips();
@@ -1797,7 +1838,7 @@
     const u = new URLSearchParams();
     Object.keys(state).forEach(k => {
       const v = state[k];
-      if (k === "cont") return;
+      if (k === "cont" || k === "fav") return;
       if (v instanceof Set) { if (v.size) u.set(k, [...v].join("|")); }
       else if (v && v !== "all") u.set(k, v);
     });
@@ -1808,7 +1849,7 @@
   function readHash() {
     const u = new URLSearchParams(location.hash.slice(1));
     u.forEach((v, k) => {
-      if (k === "p" || k === "cont" || !(k in state)) return;
+      if (k === "p" || k === "cont" || k === "fav" || !(k in state)) return;
       state[k] = state[k] instanceof Set ? new Set(v.split("|")) : v;
     });
     if (state.brand !== "all") {
