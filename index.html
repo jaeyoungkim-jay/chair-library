@@ -486,6 +486,22 @@
     .hdr-stats { display: none; }
     .hdr-search { flex: 1; }
   }
+  /* ---- 걸려 있는 조건 칩 ---- */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
+  .chips:empty { display: none; }
+  .chip {
+    font: inherit; font-size: 11.5px; line-height: 1; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    background: var(--paper); border: 1px solid var(--line); color: var(--ink-soft);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip .x { font-size: 13px; opacity: .55; }
+  .chip.clear { background: none; border-color: transparent; color: var(--muted); text-decoration: underline; padding-left: 4px; }
+  /* 사진은 다 받은 뒤 부드럽게 나타난다 */
+  .card img.pimg { opacity: 0; transition: opacity .3s ease; }
+  @media (prefers-reduced-motion: reduce) { .card img.pimg { transition: none; } }
+  /* 좁은 화면은 검색창에 자리를 내준다 — 뒤로·앞으로는 브라우저 것으로 충분하다 */
+  @media (max-width: 860px) { #btnBack, #btnForward { display: none; } }
 </style>
 
 <div class="hdr">
@@ -606,7 +622,9 @@
         </select>
         <button class="gb-btn" id="exportListBtn" title="지금 보이는 목록을 엑셀(CSV)로 저장">목록 엑셀로 저장</button>
       </div>
+      <div class="chips" id="chips"></div>
       <div class="masonry" id="grid"></div>
+      <div id="gridSentinel" style="height:1px" hidden></div>
     </div>
     <div id="brandDocView" style="display:none"></div>
   </main>
@@ -1048,9 +1066,12 @@
   document.addEventListener("keydown", (e) => {
     if (!document.getElementById("lightboxBg").classList.contains("open")) {
       // 사진 확대가 아닐 때 Esc 는 열려 있는 창(비교·업데이트·분류 관리)부터 닫고, 없으면 상세 화면을 닫는다.
-      if (e.key !== "Escape") return;
       const pop = document.querySelector(".cmp-bg.open, .tax-modal-bg.open");
-      if (pop) pop.classList.remove("open"); else if (selected) closeDetail();
+      if (e.key === "Escape") { if (pop) pop.classList.remove("open"); else if (selected) closeDetail(); return; }
+      // 글자를 치는 중이 아니고 다른 창이 없을 때만 ← → 로 제품을 넘긴다.
+      if (pop || !selected || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepProduct(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); stepProduct(1); }
       return;
     }
     if (e.key === "Escape") closeLightbox();
@@ -1096,7 +1117,7 @@
     };
     if (!yearListOpen) return;
     YEAR_BUCKETS.forEach(yb => {
-      const cnt = DATA.filter(p => matchFilters(p, { year: yb.key })).length;
+      const cnt = DATA.filter(makeMatcher({ year: yb.key })).length;
       if (!cnt) return;
       const btn = document.createElement("button");
       btn.className = "fb" + (state.year === yb.key ? " on" : "");
@@ -1118,7 +1139,7 @@
     };
     if (!openSec.cat) return;
     taxCategories.forEach(cat => {
-      const cnt = DATA.filter(p => matchFilters(p, { cat: cat })).length;
+      const cnt = DATA.filter(makeMatcher({ cat: cat })).length;
       const btn = document.createElement("button");
       btn.className = "fb" + (state.cat.has(cat) ? " on" : "");
       btn.innerHTML = cat + ` <span class="cnt">${cnt}</span>`;
@@ -1139,7 +1160,7 @@
     };
     if (!openSec.type) return;
     taxTypes.forEach(t => {
-      const cnt = DATA.filter(p => matchFilters(p, { type: t })).length;
+      const cnt = DATA.filter(makeMatcher({ type: t })).length;
       const btn = document.createElement("button");
       btn.className = "fb" + (state.type.has(t) ? " on" : "");
       btn.innerHTML = t + ` <span class="cnt">${cnt}</span>`;
@@ -1160,7 +1181,7 @@
     };
     if (!openSec.base) return;
     BASES.forEach(b => {
-      const cnt = DATA.filter(p => matchFilters(p, { base: b })).length;
+      const cnt = DATA.filter(makeMatcher({ base: b })).length;
       if (!cnt && !state.base.has(b)) return;
       const btn = document.createElement("button");
       btn.className = "fb" + (state.base.has(b) ? " on" : "");
@@ -1182,7 +1203,7 @@
     };
     if (!openSec.mat) return;
     MATERIALS.forEach(m => {
-      const cnt = DATA.filter(p => matchFilters(p, { mat: new Set([...state.mat, m]) })).length;
+      const cnt = DATA.filter(makeMatcher({ mat: new Set([...state.mat, m]) })).length;
       if (!cnt && !state.mat.has(m)) return;
       const btn = document.createElement("button");
       btn.className = "fb" + (state.mat.has(m) ? " on" : "");
@@ -1199,9 +1220,9 @@
     if (!wrap) return;
     wrap.innerHTML = "";
     document.getElementById("priceAllBtn").classList.toggle("on", state.price === "all");
-    document.getElementById("cnt-price-all").textContent = DATA.filter(p => matchFilters(p, { price: "all" })).length;
+    document.getElementById("cnt-price-all").textContent = DATA.filter(makeMatcher({ price: "all" })).length;
     PRICE_BUCKETS.concat([{ key: "none", label: "가격 정보 없음" }]).forEach(pb => {
-      const cnt = DATA.filter(p => matchFilters(p, { price: pb.key })).length;
+      const cnt = DATA.filter(makeMatcher({ price: pb.key })).length;
       if (!cnt && state.price !== pb.key) return;
       const btn = document.createElement("button");
       btn.className = "fb" + (state.price === pb.key ? " on" : "");
@@ -1255,6 +1276,9 @@
   })();
 
   function renderBrandList() {
+    // 브랜드별 개수는 한 번만 훑어 센다(브랜드 156개를 각각 전체 제품에 돌리던 것을 한 번으로).
+    const brandCnt = {};
+    DATA.filter(makeMatcher({ brand: "all", cont: "all" })).forEach(p => { brandCnt[p.brand_id] = (brandCnt[p.brand_id] || 0) + 1; });
     const wrap = document.getElementById("brandList");
     wrap.innerHTML = "";
     const nb = newByBrand();
@@ -1279,7 +1303,7 @@
 
       brandsInCont.forEach(b => {
         const btn = document.createElement("button");
-        const cnt = DATA.filter(p => matchFilters(p, { brand: b[0], cont: "all" })).length;
+        const cnt = brandCnt[b[0]] || 0;
         btn.className = "fb fb-sub" + (state.brand === b[0] ? " on" : "")
           + (cnt ? "" : " zero");
         btn.innerHTML = b[1] + (nb[b[0]] ? `<span class="new-dot" data-brand="${b[0]}"></span>` : "") + ` <span class="cnt">${cnt}</span>`;
@@ -1382,8 +1406,15 @@
     updateNavButtons();
   }
 
+  // 조건 객체는 한 번만 합치고 제품마다 재사용한다 — 메뉴 개수를 셀 때 수십만 번 불리는 함수라서다.
+  function makeMatcher(overrides) {
+    const s = overrides ? Object.assign({}, state, overrides) : state;
+    return (p) => matchWith(p, s);
+  }
   function matchFilters(p, overrides) {
-    const s = Object.assign({}, state, overrides || {});
+    return matchWith(p, overrides ? Object.assign({}, state, overrides) : state);
+  }
+  function matchWith(p, s) {
     if (s.cont && s.cont !== "all" && p.continent !== s.cont) return false;
     if (s.cat instanceof Set) { if (s.cat.size && !s.cat.has(effCat(p))) return false; }
     else if (s.cat && s.cat !== "all" && effCat(p) !== s.cat) return false;
@@ -1482,7 +1513,7 @@
   document.getElementById("cmpBg").addEventListener("click", (e) => { if (e.target.id === "cmpBg") e.currentTarget.classList.remove("open"); });
   document.getElementById("cmpClear").addEventListener("click", () => { compareList = []; updateCompareUi(); });
   document.getElementById("cmpExport").addEventListener("click", () => downloadCsv(compareList, `chair-compare-${today()}.csv`));
-  document.getElementById("exportListBtn").addEventListener("click", () => downloadCsv(sortList(DATA.filter(p => matchFilters(p))), `chair-list-${today()}.csv`));
+  document.getElementById("exportListBtn").addEventListener("click", () => downloadCsv(sortList(DATA.filter(makeMatcher())), `chair-list-${today()}.csv`));
   document.getElementById("sortSel").addEventListener("change", (e) => { sortKey = e.target.value; renderGrid(); });
 
   // 화면 폭으로만 줄 수를 정한다(상세 화면이 열려 카드 폭이 줄어도 줄 수와 순서는 그대로).
@@ -1517,43 +1548,40 @@
     if (img.complete && img.naturalWidth) fitLogo(img);
     else img.addEventListener("load", () => fitLogo(img), { once: true });
   }
-  let gridCards = [];
+  let gridCards = [];   // 지금 화면에 그려진 카드
+  let gridList = [];    // 조건에 맞는 제품 전체 — 카드는 스크롤에 맞춰 나눠서 그린다
   let gridCols = 0;
-  function layoutGrid() {
+  let colEls = [], colHeights = [];
+  const GRID_CHUNK = 60;
+  function setupColumns() {
     const grid = document.getElementById("grid");
     const n = gridColumnCount();
     gridCols = n;
     grid.innerHTML = "";
-    const cols = [], heights = [];
+    colEls = []; colHeights = [];
     for (let i = 0; i < n; i++) {
       const c = document.createElement("div");
       c.className = "mcol";
       grid.appendChild(c);
-      cols.push(c); heights.push(0);
+      colEls.push(c); colHeights.push(0);
     }
-    // 카드 높이는 사진 비율(+ 아래 글 영역 어림값)로 계산한다 — 사진이 뜨기 전에 자리가 정해진다.
-    gridCards.forEach(({ card, ratio }) => {
-      let k = 0;
-      for (let i = 1; i < n; i++) if (heights[i] < heights[k] - 1) k = i;
-      cols[k].appendChild(card);
-      heights[k] += (ratio || 1) + 0.45;
-    });
+  }
+  // 카드 높이는 사진 비율(+ 아래 글 영역 어림값)로 계산한다 — 사진이 뜨기 전에 자리가 정해진다.
+  function placeCard({ card, ratio }) {
+    let k = 0;
+    for (let i = 1; i < colEls.length; i++) if (colHeights[i] < colHeights[k] - 1) k = i;
+    colEls[k].appendChild(card);
+    colHeights[k] += (ratio || 1) + 0.45;
+  }
+  function layoutGrid() {
+    setupColumns();
+    gridCards.forEach(placeCard);
   }
   window.addEventListener("resize", () => {
     if (gridCards.length && gridColumnCount() !== gridCols) layoutGrid();
   });
 
-  function renderGrid() {
-    const grid = document.getElementById("grid");
-    grid.innerHTML = "";
-    gridCards = [];
-    const list = sortList(DATA.filter(p => matchFilters(p)));
-    document.getElementById("gridMeta").textContent = list.length + "개 제품";
-    if (list.length === 0) {
-      grid.innerHTML = '<div class="state"><div class="ico">&#129681;</div><p>조건에 맞는 제품이 없습니다.</p></div>';
-      return;
-    }
-    list.forEach(p => {
+  function makeCard(p) {
       const card = document.createElement("div");
       card.className = "card" + (selected === p ? " sel" : "");
       const logoHtml = p.logo
@@ -1562,7 +1590,7 @@
       const pCat = effCat(p), pType = effType(p);
       card.innerHTML = `
         <div class="imgwrap"${p.img_ratio ? ` style="aspect-ratio: 1 / ${p.img_ratio}"` : ""}>
-          <img class="pimg" src="${(p.images[0] || "")}" alt="${p.name}" loading="lazy" onerror="this.style.opacity=0">
+          <img class="pimg" src="${(p.images[0] || "")}" alt="${p.name}" loading="lazy" onload="this.style.opacity=1" onerror="this.style.opacity=0">
           <button class="copy-btn" title="이미지 복사">${COPY_ICON}</button>
           <button class="cmp-btn${compareList.includes(p) ? " on" : ""}" title="비교할 제품으로 담기">${compareList.includes(p) ? "✓ 비교" : "+ 비교"}</button>
         </div>
@@ -1584,9 +1612,41 @@
       if (logoChip) logoChip.addEventListener("click", (e) => { e.stopPropagation(); filterByBrand(p); });
       card.addEventListener("click", () => selectCard(p));
       card._p = p;
-      gridCards.push({ card, ratio: p.img_ratio });
-    });
-    layoutGrid();
+      return card;
+  }
+
+  function renderMore(n) {
+    const end = Math.min(gridCards.length + n, gridList.length);
+    for (let i = gridCards.length; i < end; i++) {
+      const p = gridList[i];
+      const entry = { card: makeCard(p), ratio: p.img_ratio };
+      gridCards.push(entry);
+      placeCard(entry);
+    }
+    document.getElementById("gridSentinel").hidden = gridCards.length >= gridList.length;
+  }
+  // 목록 끝이 화면 근처로 오면 다음 60개를 더 그린다. 조건을 바꿀 때마다 2천 개 넘는 카드를 새로 만들던 것을 막는다.
+  const gridObserver = new IntersectionObserver((es) => {
+    if (!es.some(e => e.isIntersecting) || gridCards.length >= gridList.length) return;
+    renderMore(GRID_CHUNK);
+    const s = document.getElementById("gridSentinel");
+    gridObserver.unobserve(s); gridObserver.observe(s);   // 아직 화면 안이면 한 번 더
+  }, { root: document.querySelector(".main"), rootMargin: "1200px 0px" });
+  gridObserver.observe(document.getElementById("gridSentinel"));
+
+  function renderGrid() {
+    const grid = document.getElementById("grid");
+    gridCards = [];
+    gridList = sortList(DATA.filter(makeMatcher()));
+    document.getElementById("gridMeta").textContent = gridList.length + "개 제품";
+    renderChips();
+    if (gridList.length === 0) {
+      grid.innerHTML = '<div class="state"><div class="ico">&#129681;</div><p>조건에 맞는 제품이 없습니다.</p></div>';
+      document.getElementById("gridSentinel").hidden = true;
+      return;
+    }
+    setupColumns();
+    renderMore(GRID_CHUNK);
     updateCompareUi();
   }
 
@@ -1627,6 +1687,7 @@
     markSelected();
     if (record !== false) pushNav({ type: "detail", product: p });
     updateNavButtons();
+    writeHash();
   }
 
   function closeDetail(record) {
@@ -1635,6 +1696,7 @@
     markSelected();
     if (record !== false) pushNav({ type: "home" });
     updateNavButtons();
+    writeHash();
   }
 
   function pushNav(entry) {
@@ -1696,6 +1758,83 @@
     if (e.target.closest(".fb") && window.innerWidth <= 860) closeSidebar();
   });
 
+  // ---- 걸려 있는 조건을 목록 위에 칩으로 보인다. 누르면 그 조건만 풀린다. ----
+  function chipLabel(k, v) {
+    if (k === "brand") { const b = BRANDS.find(x => x[0] === v); return b ? b[1] : v; }
+    if (k === "year") { const y = YEAR_BUCKETS.find(x => x.key === v); return y ? y.label : v; }
+    if (k === "price") { const y = PRICE_BUCKETS.find(x => x.key === v); return y ? y.label : v; }
+    return v;
+  }
+  function activeChips() {
+    const out = [];
+    Object.keys(state).forEach(k => {
+      const v = state[k];
+      if (k === "cont") return;                       // 지역은 브랜드를 고를 때 같이 정해진다
+      if (v instanceof Set) v.forEach(x => out.push([x, () => v.delete(x)]));
+      else if (k === "q") { if (v) out.push(["검색: " + v, () => { state.q = ""; document.getElementById("searchInp").value = ""; }]); }
+      else if (v && v !== "all") out.push([chipLabel(k, v), () => { state[k] = "all"; if (k === "brand") state.cont = "all"; }]);
+    });
+    return out;
+  }
+  function renderChips() {
+    const wrap = document.getElementById("chips");
+    wrap.innerHTML = "";
+    const list = activeChips();
+    const mk = (text, cls, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = cls;
+      b.appendChild(document.createTextNode(text));
+      if (cls === "chip") { const x = document.createElement("span"); x.className = "x"; x.textContent = "×"; b.appendChild(x); b.title = "이 조건 풀기"; }
+      b.addEventListener("click", () => { fn(); refresh(); });
+      wrap.appendChild(b);
+    };
+    list.forEach(([text, fn]) => mk(text, "chip", fn));
+    if (list.length > 1) mk("모두 지우기", "chip clear", () => list.forEach(([, fn]) => fn()));
+  }
+
+  // ---- 지금 보는 조건·제품을 주소(#...)에 담는다 — 주소를 복사해 보내면 같은 화면이 열린다. ----
+  function writeHash() {
+    const u = new URLSearchParams();
+    Object.keys(state).forEach(k => {
+      const v = state[k];
+      if (k === "cont") return;
+      if (v instanceof Set) { if (v.size) u.set(k, [...v].join("|")); }
+      else if (v && v !== "all") u.set(k, v);
+    });
+    if (selected) u.set("p", selected.pid);
+    const h = u.toString();
+    try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) {}
+  }
+  function readHash() {
+    const u = new URLSearchParams(location.hash.slice(1));
+    u.forEach((v, k) => {
+      if (k === "p" || k === "cont" || !(k in state)) return;
+      state[k] = state[k] instanceof Set ? new Set(v.split("|")) : v;
+    });
+    if (state.brand !== "all") {
+      const b = BRANDS.find(x => x[0] === state.brand);
+      if (b) { state.cont = b[2]; expanded.add(b[2]); } else state.brand = "all";
+    }
+    if (state.q) document.getElementById("searchInp").value = state.q;
+    return u.get("p");
+  }
+  function bootFromHash() {
+    const pid = readHash();
+    refresh();
+    const p = pid && DATA.find(x => x.pid === pid);
+    if (p) selectCard(p, false);
+  }
+
+  // ---- 상세 화면이 열려 있으면 ← → 로 앞뒤 제품을 넘긴다(목록 순서 그대로). ----
+  function stepProduct(dir) {
+    const i = gridList.indexOf(selected);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= gridList.length) return;
+    while (gridCards.length <= j) renderMore(GRID_CHUNK);
+    selectCard(gridList[j], false);
+    gridCards[j].card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
   function refresh() {
     document.getElementById("brandAllBtn").classList.toggle("on", state.cont === "all" && state.brand === "all");
     renderYearList();
@@ -1706,6 +1845,7 @@
     renderBrandList();
     renderBrandInfo();
     renderGrid();
+    writeHash();
   }
 
   document.getElementById("brandAllBtn").addEventListener("click", () => {
@@ -1757,7 +1897,7 @@
     taxTypes = TYPES.slice();
     BASES = ChairData.BASES.filter(b => DATA.some(p => p.base === b))
       .concat([...new Set(DATA.map(p => p.base).filter(b => b && !ChairData.BASES.includes(b)))]);
-    refresh();
+    bootFromHash();
     initClassifyDb();
     initServerEdit();
   }
