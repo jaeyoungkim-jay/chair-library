@@ -295,6 +295,7 @@
   }
   .imgwrap:hover .copy-btn, .det-img:hover .copy-btn { opacity: 1; }
   .copy-btn:hover { background: rgba(36,31,25,0.85); }
+  .copy-btn.failed, .lightbox-copy.failed { opacity: 1; background: #b3402e; }
   .copy-btn.copied { opacity: 1; background: #4a7a52; }
   .copy-btn svg { width: 13px; height: 13px; display: block; }
   .card .body { padding: 12px 14px 13px; }
@@ -514,7 +515,7 @@
   <div class="lightbox-inner">
     <div class="lightbox-row">
       <button class="lightbox-nav" id="lbPrev" onclick="lbStep(-1)" style="display:none">&#8249;</button>
-      <img id="lightboxImg" src="" alt="">
+      <img id="lightboxImg" alt="">
       <button class="lightbox-nav" id="lbNext" onclick="lbStep(1)" style="display:none">&#8250;</button>
     </div>
     <button class="lightbox-copy" id="lbCopy" onclick="copyImage(lbImages[lbIndex], this)" title="이미지 복사">
@@ -638,14 +639,14 @@
       <div class="det-hdr">
         <div class="det-hdr-info">
           <div class="det-brand-row" id="dBrandRow" style="cursor:pointer">
-            <img class="det-logo" id="dLogo" src="" alt="" style="display:none">
+            <img class="det-logo" id="dLogo" alt="" style="display:none">
             <span class="det-brand" id="dBrand"></span>
           </div>
         </div>
         <button class="det-close" onclick="closeDetail()">&times;</button>
       </div>
       <div class="det-img" id="dImgWrap" onclick="openLightbox()">
-        <img id="dImg" src="" alt="">
+        <img id="dImg" alt="">
         <button class="copy-btn" id="dCopyBtn" title="이미지 복사" onclick="event.stopPropagation(); copyImage(selected.images[detIndex], this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M4 16V4a2 2 0 0 1 2-2h10"></path></svg>
         </button>
@@ -1004,20 +1005,26 @@
     });
   }
 
-  async function copyImage(dataUri, btn) {
-    if (!dataUri) return;
+  // 클립보드는 PNG 만 받는다(크롬·사파리 공통). JPG·WebP 는 캔버스에 그려 PNG 로 바꿔 넣는다.
+  async function toPngBlob(url) {
+    const src = await (await fetch(url)).blob();
+    if (src.type === "image/png") return src;
+    const bmp = await createImageBitmap(src);
+    const cv = document.createElement("canvas");
+    cv.width = bmp.width; cv.height = bmp.height;
+    cv.getContext("2d").drawImage(bmp, 0, 0);
+    return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("png 변환 실패")), "image/png"));
+  }
+  async function copyImage(url, btn) {
+    if (!url) return;
+    const flash = (cls) => { btn.classList.add(cls); setTimeout(() => btn.classList.remove(cls), 1200); };
     try {
-      const res = await fetch(dataUri);
-      const srcBlob = await res.blob();
-      // Chrome's Clipboard API only reliably accepts image/png for ClipboardItem —
-      // writing the source jpeg/webp blob type directly fails silently, leaving
-      // whatever was previously on the clipboard in place.
-      const pngBlob = await toPngBlob(srcBlob);
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
-      btn.classList.add("copied");
-      setTimeout(() => btn.classList.remove("copied"), 1200);
+      // 사파리는 누른 그 순간에 ClipboardItem 을 만들어야 해서, 변환은 약속(Promise)으로 넘긴다.
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": toPngBlob(url) })]);
+      flash("copied");
     } catch (e) {
       console.warn("copy failed", e);
+      flash("failed");   // 실패도 눈에 보이게 한다 — 전에는 아무 반응이 없었다.
     }
   }
 
@@ -1039,7 +1046,13 @@
     showLightboxImg();
   }
   document.addEventListener("keydown", (e) => {
-    if (!document.getElementById("lightboxBg").classList.contains("open")) return;
+    if (!document.getElementById("lightboxBg").classList.contains("open")) {
+      // 사진 확대가 아닐 때 Esc 는 열려 있는 창(비교·업데이트·분류 관리)부터 닫고, 없으면 상세 화면을 닫는다.
+      if (e.key !== "Escape") return;
+      const pop = document.querySelector(".cmp-bg.open, .tax-modal-bg.open");
+      if (pop) pop.classList.remove("open"); else if (selected) closeDetail();
+      return;
+    }
     if (e.key === "Escape") closeLightbox();
     if (e.key === "ArrowLeft") lbStep(-1);
     if (e.key === "ArrowRight") lbStep(1);
@@ -1704,9 +1717,12 @@
   
   
   
+  // 검색어는 목록뿐 아니라 왼쪽 메뉴 숫자에도 걸린다. 글자마다 다시 그리지 않게 잠깐 모았다가 한 번에 그린다.
+  let searchTimer = 0;
   document.getElementById("searchInp").addEventListener("input", (e) => {
     state.q = e.target.value;
-    renderGrid();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(refresh, 120);
   });
 
   async function loadLibrary() {
