@@ -137,7 +137,7 @@
   .fb-sub.zero.on { opacity: 1; }
   /* 업데이트 내역 — 메뉴 맨 아래 한 줄. 누르면 내역 창이 열린다 */
   /* 새 제품 점 — 최근 들어온 제품이 있는 브랜드·지역 줄. 날짜가 지나면 저절로 사라진다 */
-  .new-dot { position: relative; display: inline-block; width: 7px; height: 7px; margin-left: 6px; flex-shrink: 0;
+  .new-dot { position: relative; display: inline-block; width: 4px; height: 4px; margin-left: 5px; flex-shrink: 0;
     border-radius: 50%; background: #e0311c; vertical-align: middle; cursor: help; }
   .new-dot::before { content: ""; position: absolute; inset: -6px; }  /* 작은 점도 마우스로 잡기 쉽게 */
   .fb.on .new-dot { background: #fff; }
@@ -152,7 +152,7 @@
   .sb-upd:hover { border-color: var(--ink-soft); color: var(--ink); }
   .sb-upd .d { font-weight: 600; color: var(--ink); white-space: nowrap; }
   .sb-upd .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sb-upd .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); align-self: center; flex-shrink: 0; display: none; }
+  .sb-upd .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); align-self: center; flex-shrink: 0; display: none; }
   .sb-upd.new .dot { display: block; }
   .upd-box { max-width: 560px; }
   .upd-day { padding: 12px 0; border-top: 1px solid var(--line); }
@@ -295,8 +295,8 @@
   }
   .imgwrap:hover .copy-btn, .det-img:hover .copy-btn { opacity: 1; }
   .copy-btn:hover { background: rgba(36,31,25,0.85); }
-  .copy-btn.failed, .lightbox-copy.failed { opacity: 1; background: #b3402e; }
   .copy-btn.copied { opacity: 1; background: #4a7a52; }
+  .copy-btn.failed, .lightbox-copy.failed { opacity: 1; background: #b3402e; }
   .copy-btn svg { width: 13px; height: 13px; display: block; }
   .card .body { padding: 12px 14px 13px; }
   .card .pname { font-family: "Poppins", "Noto Sans KR", sans-serif; font-weight: 600; font-size: 1rem; margin: 0 0 8px; text-wrap: balance; }
@@ -1086,26 +1086,6 @@
     } catch (e) { console.warn("taxonomy remove failed", e); }
   }
 
-  function toPngBlob(srcBlob) {
-    return new Promise((resolve, reject) => {
-      if (srcBlob.type === "image/png") { resolve(srcBlob); return; }
-      const url = URL.createObjectURL(srcBlob);
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        canvas.getContext("2d").drawImage(img, 0, 0);
-        canvas.toBlob((pngBlob) => {
-          URL.revokeObjectURL(url);
-          if (pngBlob) resolve(pngBlob); else reject(new Error("PNG 변환 실패"));
-        }, "image/png");
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("이미지 로드 실패")); };
-      img.src = url;
-    });
-  }
-
   // 클립보드는 PNG 만 받는다(크롬·사파리 공통). JPG·WebP 는 캔버스에 그려 PNG 로 바꿔 넣는다.
   async function toPngBlob(url) {
     const src = await (await fetch(url)).blob();
@@ -1359,7 +1339,7 @@
   })();
 
   function renderBrandList() {
-    // 브랜드별 개수는 한 번만 훑어 센다(브랜드 156개를 각각 전체 제품에 돌리던 것을 한 번으로).
+    // 브랜드별 개수는 한 번만 훑어 센다(브랜드 150여 개를 각각 전체 제품에 돌리던 것을 한 번으로).
     const brandCnt = {};
     DATA.filter(makeMatcher({ brand: "all", cont: "all" })).forEach(p => { brandCnt[p.brand_id] = (brandCnt[p.brand_id] || 0) + 1; });
     const wrap = document.getElementById("brandList");
@@ -1489,7 +1469,7 @@
     updateNavButtons();
   }
 
-  // 조건 객체는 한 번만 합치고 제품마다 재사용한다 — 메뉴 개수를 셀 때 수십만 번 불리는 함수라서다.
+  // 조건 객체는 한 번만 합치고 제품마다 재사용한다 — 사이드바 개수를 셀 때 수백 번 불리는 함수라서다.
   function makeMatcher(overrides) {
     const s = overrides ? Object.assign({}, state, overrides) : state;
     return (p) => matchWith(p, s);
@@ -2014,6 +1994,51 @@
   // 맨 위 날짜와 항목을 메뉴 맨 아래 한 줄로 보이고, 누르면 날짜별 내역 창을 연다.
   // 마지막으로 열어 본 날짜 뒤에 새 내역이 있으면 작은 점만 찍는다.
   const CHANGELOG = [
+   {
+    "date": "2026-12-23",
+    "items": [
+     {
+      "kind": "add",
+      "text": "2025~26 신제품 5건 — HAY Deville Chair · Deville Armchair · Palissade Cord Lounge Chair Low · Fredericia Post Lounge Chair · Expormim(새 브랜드) Meridies Armchair"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-22",
+    "items": [
+     {
+      "kind": "add",
+      "text": "2025~26 신제품 8건 — Knoll Perron Pillo Lounge Chair · Perron Bun Lounge Chair · HAY Palissade Cantilever Armchair · Palissade Cord Dining Armchair · O2 Lounge Chair · Chisel 65 Chair · Chisel 10 Stool · Chisel 30 Bar Stool"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-21",
+    "items": [
+     {
+      "kind": "add",
+      "text": "2025~26 신제품 11건 — Rimadesio(새 브랜드) Ori · Althea · Ascot · Wabi Stool · Poliform(새 브랜드) Alfred · Aqualuna · Orbis Lounge · Owen · Flexform(새 브랜드) Justine · Avalon · Lema(새 브랜드) Graffetta"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-15",
+    "items": [
+     {
+      "kind": "add",
+      "text": "2025~26 신제품 10건 — Zanotta(새 브랜드) Yori-Kiri · Rondevù · Campa · Binata · B&B Italia(새 브랜드) Metric · Abaco · Mattiazzi(새 브랜드) Stelo · Billiani(새 브랜드) Babà · e15(새 브랜드) ALDE · Minotti(새 브랜드) Elas"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-08",
+    "items": [
+     {
+      "kind": "add",
+      "text": "2025~26 신제품 10건 — Magis(새 브랜드) Motta · Bishop · Kartell(새 브랜드) A.I. Lite · Belvedere · Savoia · Lillybet · Fredericia(새 브랜드) Gomo · Hem(새 브랜드) Min Chair · Bonaldo(새 브랜드) Avant-Garde · Karimoku(새 브랜드) A-DC05"
+     }
+    ]
+   },
    {
     "date": "2026-12-07",
     "items": [
