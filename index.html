@@ -2,7 +2,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Chair Library</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap">
 <style>
   :root {
     --bg: #ece8df;
@@ -27,7 +27,7 @@
   html, body { height: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "IBM Plex Sans KR", "IBM Plex Sans", system-ui, sans-serif;
+    font-family: "Poppins", "Noto Sans KR", system-ui, sans-serif;
     font-size: 14.5px;
     display: flex; flex-direction: column; height: 100vh; overflow: hidden;
   }
@@ -41,7 +41,7 @@
   .hdr-brand { display: flex; align-items: center; gap: 4px; flex-shrink: 0; width: 216px; }
   /* 앞뒤로 가기 단추도 제목 길이와 상관없이 같은 자리에 둔다. */
   .hdr-brand #btnBack { margin-left: auto; }
-  .hdr-title { font-family: "Zilla Slab", serif; font-weight: 700; font-size: 24px; letter-spacing: -0.01em; margin-right: 6px; }
+  .hdr-title { font-family: "Poppins", "Noto Sans KR", sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.01em; margin-right: 6px; }
   .icon-btn {
     width: 32px; height: 32px; padding: 0; border: none; border-radius: 7px; background: none;
     color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -59,7 +59,7 @@
   .lib-link .lib-arrow { width: 9.5px; height: 19px; display: block; flex-shrink: 0; opacity: .65; transition: opacity .3s ease; }
   /* 평소엔 라벨을 폭 0으로 접어두고, 호버하면 펼치면서 셰브론을 옆으로 밀어낸다 */
   .lib-link .lib-label {
-    font-family: "Zilla Slab", serif; font-weight: 600; font-size: 15px; letter-spacing: -0.01em;
+    font-family: "Poppins", "Noto Sans KR", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: -0.01em;
     white-space: nowrap; overflow: hidden; max-width: 0;
     transition: max-width .42s cubic-bezier(.4, 0, .2, 1),
                 margin-left .42s cubic-bezier(.4, 0, .2, 1);
@@ -78,13 +78,13 @@
   .hdr-search { flex: 1; max-width: 380px; position: relative; }
   .hdr-search input {
     width: 100%; height: var(--ctl-h); padding: 0 12px 0 30px; border: 1px solid var(--line); border-radius: 8px;
-    font-size: 13px; font-family: "IBM Plex Sans KR", sans-serif; background: var(--bg); color: var(--ink);
+    font-size: 13px; font-family: "Poppins", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--ink);
   }
   .hdr-search input:focus { outline: none; border-color: var(--accent); }
   .hdr-search .ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
   .hdr-stats { display: flex; gap: 22px; margin-left: auto; }
   .hdr-stat { text-align: right; }
-  .hdr-stat .n { font-family: "IBM Plex Mono", monospace; font-size: 1.15rem; font-weight: 600; display: block; line-height: 1.1; }
+  .hdr-stat .n { font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 1.15rem; font-weight: 600; display: block; line-height: 1.1; }
   .hdr-stat .l { font-size: 9.5px; color: var(--muted); letter-spacing: 0.04em; }
 
   /* ---- Layout ---- */
@@ -93,26 +93,26 @@
   /* ---- Sidebar ---- */
   .sidebar { width: 210px; flex-shrink: 0; background: var(--paper); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-gutter: stable; padding: 16px 0; }
   .sb-sec { padding: 0 16px; margin-bottom: 16px; }
-  .sb-lbl { font-family: "IBM Plex Sans KR", sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 10px; }
+  .sb-lbl { font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 10px; }
   .fb {
     display: flex; align-items: center; width: 100%; text-align: left; padding: 6px 9px; border: none; border-radius: 6px;
-    font-size: 12.5px; font-family: "IBM Plex Sans KR", sans-serif; background: transparent; color: var(--ink-soft); cursor: pointer; margin-bottom: 1px; gap: 6px;
+    font-size: 12.5px; font-family: "Poppins", "Noto Sans KR", sans-serif; background: transparent; color: var(--ink-soft); cursor: pointer; margin-bottom: 1px; gap: 6px;
   }
   .fb:hover { background: var(--bg); }
   .fb.on { background: var(--ink); color: var(--paper); font-weight: 600; }
   #brandAllBtn.on, #brandList .fb.on { background: #e0311c; color: #fff; }
   #brandAllBtn.on .cnt, #brandList .fb.on .cnt { color: #fff; opacity: 0.85; }
-  .fb .cnt { margin-left: auto; font-size: 10px; opacity: 0.6; font-family: "IBM Plex Mono", monospace; }
+  .fb .cnt { margin-left: auto; font-size: 10px; opacity: 0.6; font-family: "Poppins", "Noto Sans KR", sans-serif; }
   .fb-cont {
     display: flex; align-items: center; gap: 5px; width: 100%; text-align: left; border: none; background: transparent;
     cursor: pointer; padding: 10px 9px 4px; margin-top: 6px;
-    font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; color: var(--muted);
+    font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 10px; font-weight: 600; color: var(--muted);
     text-transform: uppercase; letter-spacing: 0.06em;
   }
   .fb-cont:first-child { margin-top: 0; }
   .fb-cont:hover { color: var(--ink-soft); }
   .fb-cont.on { color: var(--accent); }
-  .fb-cont .cnt { margin-left: auto; font-family: "IBM Plex Mono", monospace; opacity: 0.8; }
+  .fb-cont .cnt { margin-left: auto; font-family: "Poppins", "Noto Sans KR", sans-serif; opacity: 0.8; }
   .fb .chev, .fb-cont .chev { font-size: 9px; width: 10px; flex-shrink: 0; }
   .fb-sub { padding-left: 18px; }
   /* 칸 제목이 곧 토글 버튼이다. 'All' 줄을 없애고 건수를 제목에 붙였다. */
@@ -121,13 +121,13 @@
     white-space: nowrap; overflow: hidden;
     /* 제목 시작 위치와 아래 여백을 Year·Brand 의 .sb-lbl 과 똑같이 맞춘다. */
     border: none; background: transparent; cursor: pointer; padding: 0 9px 0 0;
-    font-family: "IBM Plex Sans KR", sans-serif; font-size: 12.5px; font-weight: 700;
+    font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 12.5px; font-weight: 700;
     color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em;
   }
   /* 꺾쇠는 오른쪽 끝 — 왼쪽에 두면 제목이 Year·Brand 보다 안으로 밀린다. */
   .sb-head .chev { order: 1; margin-left: auto; font-size: 12px; width: 12px; flex-shrink: 0; text-align: right; }
   /* 고른 값은 대문자로 쓰면 좁은 사이드바에서 잘린다 — 아래 항목과 같은 표기로 둔다. */
-  .sb-head .cnt { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--muted); }
+  .sb-head .cnt { margin-left: auto; font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 10px; color: var(--muted); }
   .sb-head.open { padding-bottom: 10px; }
   .sb-head:hover { color: var(--ink); }
   /* 눌렀을 때 생기는 네모 테두리를 없앤다. 키보드로 옮겨 다닐 때만 보인다. */
@@ -221,11 +221,11 @@
   }
   .brand-info .bi-logo-wrap img { width: 92%; height: 80%; object-fit: contain; display: block; }
   .brand-info .bi-body { flex: 1; min-width: 0; width: 100%; max-width: 860px; }
-  .brand-info .bi-name { font-family: "Zilla Slab", serif; font-weight: 700; font-size: 1.2rem; margin: 0 0 6px; }
+  .brand-info .bi-name { font-family: "Poppins", "Noto Sans KR", sans-serif; font-weight: 700; font-size: 1.2rem; margin: 0 0 6px; }
   .brand-info .bi-summary { font-size: 12.8px; line-height: 1.65; color: var(--ink-soft); margin: 0 0 10px; }
   .brand-info .bi-facts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .brand-info .bi-fact { font-size: 11.5px; color: var(--ink-soft); }
-  .brand-info .bi-fact b { font-family: "IBM Plex Mono", monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 2px; font-weight: 600; }
+  .brand-info .bi-fact b { font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 2px; font-weight: 600; }
   .bi-actions { display: flex; align-items: center; gap: 14px; }
   .bi-detail-btn {
     font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: none;
@@ -254,7 +254,7 @@
   .brand-doc-body {
     font-size: 13.5px; line-height: 1.75; color: var(--ink-soft);
   }
-  .brand-doc-body h3 { font-family: "Zilla Slab", serif; color: var(--accent); font-size: 1.05rem; margin: 26px 0 12px; }
+  .brand-doc-body h3 { font-family: "Poppins", "Noto Sans KR", sans-serif; color: var(--accent); font-size: 1.05rem; margin: 26px 0 12px; }
   .brand-doc-body h3:first-child { margin-top: 0; }
   .brand-doc-body p { margin: 0 0 12px; }
   .brand-doc-body strong { color: var(--ink); }
@@ -299,9 +299,9 @@
   .copy-btn.copied { opacity: 1; background: #4a7a52; }
   .copy-btn svg { width: 13px; height: 13px; display: block; }
   .card .body { padding: 12px 14px 13px; }
-  .card .pname { font-family: "Zilla Slab", serif; font-weight: 600; font-size: 1rem; margin: 0 0 8px; text-wrap: balance; }
+  .card .pname { font-family: "Poppins", "Noto Sans KR", sans-serif; font-weight: 600; font-size: 1rem; margin: 0 0 8px; text-wrap: balance; }
   .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-  .tag { font-family: "IBM Plex Mono", monospace; font-size: 9.5px; letter-spacing: 0.02em; padding: 2px 7px; border-radius: 3px; background: var(--tag-bg); color: var(--tag-ink); }
+  .tag { font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 9.5px; letter-spacing: 0.02em; padding: 2px 7px; border-radius: 3px; background: var(--tag-bg); color: var(--tag-ink); }
   .tag.cont-north-america { background: var(--na-bg); color: var(--na); }
   .tag.cont-europe { background: var(--eu-bg); color: var(--eu); }
   .tag.cont-asia { background: var(--as-bg); color: var(--as); }
@@ -344,11 +344,11 @@
   .gal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); border: none; cursor: pointer; padding: 0; }
   .gal-dot.on { background: var(--ink); width: 7px; height: 7px; }
   .det-body { padding: 18px; flex: 1; }
-  .det-name { font-family: "Zilla Slab", serif; font-size: 1.4rem; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+  .det-name { font-family: "Poppins", "Noto Sans KR", sans-serif; font-size: 1.4rem; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
   .det-desc { color: var(--ink-soft); line-height: 1.6; margin-bottom: 16px; font-size: 13px; }
   .det-props { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
   .det-row { display: flex; padding: 9px 0; border-bottom: 1px solid var(--line); }
-  .det-key { font-size: 11px; color: var(--muted); width: 76px; flex-shrink: 0; padding-top: 1px; font-family: "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: 0.03em; }
+  .det-key { font-size: 11px; color: var(--muted); width: 76px; flex-shrink: 0; padding-top: 1px; font-family: "Poppins", "Noto Sans KR", sans-serif; text-transform: uppercase; letter-spacing: 0.03em; }
   .det-val { font-size: 13px; color: var(--ink); flex: 1; line-height: 1.5; }
   .det-acts { padding: 16px 18px; border-top: 1px solid var(--line); flex-shrink: 0; }
   .det-link { display: block; text-align: center; font-size: 13px; font-weight: 600; color: #fff; background: var(--accent); padding: 11px 18px; border-radius: 7px; text-decoration: none; }
@@ -513,6 +513,76 @@
   @media (prefers-reduced-motion: reduce) { .card img.pimg { transition: none; } }
   /* 좁은 화면은 검색창에 자리를 내준다 — 뒤로·앞으로는 브라우저 것으로 충분하다 */
   @media (max-width: 860px) { #btnBack, #btnForward { display: none; } }
+  /* ==== 2026-12 디자인 정리 ====
+     서체는 Poppins 하나, 강조색은 팀 색 하나, 영역은 선 없이 면의 톤으로만 나눈다.
+     카드는 판을 없애고 사진이 주인공이 되게 한다(모서리 10px). 상세 화면의 구성은 그대로 둔다. */
+  :root {
+    --bg: #F4F2EE; --paper: #F4F2EE; --panel: #EDEAE5; --fill: #EAE7E1;
+    --ink: #2A2622; --ink-soft: #57514A; --muted: #948D83; --line: #E4E0D8;
+    --team: #e0311c; --accent: var(--team); --accent-soft: var(--fill); --tag-bg: var(--fill); --r: 10px;
+  }
+  .hdr { height: 70px; border-bottom: none; }
+  .hdr-brand { flex-shrink: 0; gap: 6px; }
+  .hdr-title { font-weight: 700; font-size: 25px; line-height: 1; white-space: nowrap; letter-spacing: -0.025em; margin-right: 12px; }
+  .hdr-search input, .lib-link { border-color: transparent; background: var(--fill); border-radius: var(--r); }
+  .hdr-search input:focus { border-color: var(--ink-soft); }
+  .hdr-stat .n { font-size: 17px; font-weight: 600; }
+  .hdr-stat .l { font-size: 9px; letter-spacing: 0.12em; }
+  .sidebar { border-right: none; padding-top: 8px; }
+  .sb-div { border-top: none; margin: 0 16px 6px; }
+  .sb-lbl, .sb-head { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; color: var(--muted); }
+  .fb { font-weight: 400; }
+  .fb:hover { background: var(--fill); }
+  .fb.on, #brandAllBtn.on, #brandList .fb.on { background: none; color: var(--team); font-weight: 600; }
+  #brandAllBtn.on .cnt, #brandList .fb.on .cnt { color: var(--team); }
+  .fb.on .new-dot { background: var(--team); }
+  .fb-cont { font-size: 10.5px; font-weight: 500; letter-spacing: 0.12em; }
+  .fb .cnt, .fb-cont .cnt { font-weight: 400; }
+  .sb-upd { border-color: transparent; background: var(--fill); border-radius: var(--r); }
+  .main { padding: 8px 32px 32px 12px; }
+  .gb-btn, .gb-select { border-color: transparent; background: var(--fill); border-radius: var(--r); padding: 7px 11px; }
+  .gb-btn:hover, .gb-select:hover { border-color: transparent; background: #E1DDD6; }
+  .gb-btn.on, .gb-btn.on:hover { background: var(--ink); color: var(--paper); }
+  .chip { background: var(--fill); border-color: transparent; }
+  .brand-info { border: none; background: var(--fill); border-radius: 14px; }
+  .bi-detail-btn, .bi-home-btn, .brand-doc-back { border-radius: var(--r); }
+  .masonry { gap: 28px; }
+  .masonry .mcol { gap: 0; }
+  .card { background: none; border: none; border-radius: 0; margin-bottom: 30px; overflow: visible; }
+  .card:hover { box-shadow: none; }
+  .card .imgwrap { border-radius: var(--r); overflow: hidden; background: #E9E6E0; }
+  .card img.pimg { transition: transform .5s ease, opacity .3s ease; }
+  .card:hover img.pimg { transform: scale(1.03); }
+  .card.sel { border-color: transparent; }
+  .card.sel .imgwrap { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .card .body { padding: 12px 2px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
+  .card .logochip { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin: 2px 0 0; }
+  .card .pname { grid-column: 1; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; margin: 0 0 1px; }
+  .card .tags { grid-column: 1; display: block; margin: 0; }
+  .card .cap { font-size: 11.5px; font-weight: 300; letter-spacing: 0.02em; color: var(--muted); white-space: pre-wrap; }
+  .card .price { grid-column: 1; font-size: 11.5px; font-weight: 300; color: var(--muted); }
+  .copy-btn, .fav-btn, .cmp-btn { border-radius: 8px; }
+  .detail { border-left: none; }
+  .det-hdr, .det-acts { border: none; }
+  .det-props { border-top: none; }
+  .det-row { border-bottom: none; padding: 7px 0; }
+  .det-key { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; }
+  .det-name { font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+  .det-link { border-radius: var(--r); font-weight: 500; }
+  @media (max-width: 860px) {
+    .hdr { height: 52px; }
+    .hdr-title { font-size: 19px; margin-right: 4px; }
+    .main { padding: 12px; }
+    .masonry { gap: 12px; }
+    .card { margin-bottom: 18px; }
+    .card .imgwrap { border-radius: 8px; }
+    .card .body { padding: 8px 1px 0; grid-template-columns: minmax(0, 1fr); }
+    .card .logochip { grid-column: 1; grid-row: auto; margin: 0 0 3px; position: static; }
+    .card .pname { font-size: 13px; }
+    .card .cap, .card .price { font-size: 10.5px; }
+    .gb-btn, .gb-select { padding: 6px 9px; }
+    #exportListBtn { display: none; }   /* 좁은 화면은 한 줄에 다 안 들어간다 — 엑셀 저장은 넓은 화면에서 */
+  }
 </style>
 
 <div class="hdr">
@@ -1611,12 +1681,7 @@
         <div class="body">
           ${logoHtml}
           <p class="pname">${p.name}</p>
-          <div class="tags">
-            <span class="tag cont-${p.continent}">${contLabel[p.continent]}</span>
-            ${pCat ? `<span class="tag">${pCat}</span>` : ""}
-            ${pType ? `<span class="tag">${pType}</span>` : ""}
-            ${p.year ? `<span class="tag">${p.year}</span>` : ""}
-          </div>
+          <div class="tags"><span class="cap">${[pCat, pType, p.year].filter(Boolean).join("  ·  ")}</span></div>
           <span class="price">${p.price || ""}</span>
         </div>`;
       card.querySelector(".copy-btn").addEventListener("click", (e) => { e.stopPropagation(); copyImage((p.images[0] || ""), e.currentTarget); });
