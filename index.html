@@ -522,8 +522,8 @@
     --team: #e0311c; --accent: var(--team); --accent-soft: var(--fill); --tag-bg: var(--fill); --r: 10px;
   }
   .hdr { height: 70px; border-bottom: none; }
-  .hdr-brand { flex-shrink: 0; gap: 6px; }
-  .hdr-title { font-weight: 700; font-size: 25px; line-height: 1; white-space: nowrap; letter-spacing: -0.025em; margin-right: 12px; }
+  .hdr-brand { flex-shrink: 0; gap: 6px; width: auto; }   /* 폭을 고정하면 타이틀이 길 때 화살표가 검색창을 덮는다 */
+  .hdr-title { font-weight: 700; font-size: 25px; line-height: 1; white-space: nowrap; letter-spacing: -0.025em; margin-right: 10px; }
   .hdr-search input, .lib-link { border-color: transparent; background: var(--fill); border-radius: var(--r); }
   .hdr-search input:focus { border-color: var(--ink-soft); }
   .hdr-stat .n { font-size: 17px; font-weight: 600; }
